@@ -822,15 +822,22 @@ body.watch.video main{padding-bottom:0}
 .reporting{
   --edge:clamp(12px,1.15vw,26px);
   --row:clamp(72px,11svh,150px);
-  --shelf:clamp(106px,14svh,180px);
+  --shelf:clamp(80px,10.5svh,132px);
   max-width:2200px;margin:auto
 }
 .formats{
   display:flex;align-items:center;justify-content:center;gap:clamp(32px,4vw,86px);
-  min-height:var(--row);font-size:clamp(18px,1.38vw,28px);line-height:1.18
+  min-height:var(--row);font-size:clamp(21px,1.72vw,34px);letter-spacing:-.015em;line-height:1.14
 }
-.formats a{display:grid;place-items:center;min-height:44px;text-align:center;color:var(--copy)}
-.formats b{position:relative;isolation:isolate;font-weight:460}
+.formats a{
+  position:relative;display:grid;place-items:center;min-height:48px;
+  text-align:center;color:var(--copy);padding-inline:.3em
+}
+.formats a+a::after{
+  content:"";position:absolute;right:calc(100% + clamp(16px,2vw,43px));
+  width:1px;height:1em;background:var(--rule);pointer-events:none
+}
+.formats b{position:relative;isolation:isolate;font-weight:500}
 .formats a[aria-current]{color:var(--accent)}
 .formats a[aria-current] b{font-weight:600}
 .formats a:is(:hover,:focus-visible){color:var(--accent)}
@@ -854,7 +861,7 @@ body.watch.video main{padding-bottom:0}
 
 /* Each linked story remains readable and playable without the carousel. */
 .report-set{scroll-margin-top:calc(var(--bar) + var(--row))}
-.cue,.step-report,.watch-report{display:none}
+.cue,.step-report,.watch-report,.story-nav{display:none}
 .report-set:not(.enhanced) .report-view{
   display:grid;grid-template-columns:39% 1fr;gap:3vw;align-items:center;
   padding:3vw 0;border-top:1px solid var(--rule)
@@ -903,11 +910,12 @@ body.watch.video main{padding-bottom:0}
 }
 .enhanced .monitor{
   display:grid;grid-template-columns:minmax(0,39fr) minmax(0,58fr);column-gap:3%;
+  grid-template-rows:minmax(var(--height),auto) auto;
   align-items:center;align-content:center;isolation:isolate;min-height:var(--room);
   padding:1.5svh 0 2.5svh
 }
 .enhanced .report-view{display:contents}
-/* Lift the copy toward the picture, leaving room below for the title rail. */
+/* Lift the copy toward the picture. */
 .enhanced .report-info{grid-area:1/1/3/2;margin-block-end:clamp(36px,7.5svh,96px)}
 .enhanced .report-view:not([data-place=center]) .report-info{display:none}
 .enhanced .report-window,.step-report{grid-area:1/2;align-self:center}
@@ -928,7 +936,7 @@ body.watch.video main{padding-bottom:0}
   pointer-events:auto;opacity:1;visibility:visible;transition-delay:0s
 }
 /* Leave a narrow slice of each neighbour in view. The active story keeps
-   its entire 16:9 picture, with the same centre as the titles beneath it. */
+   its entire 16:9 picture. */
 .monitor[data-wide]{--wide-scale:.84;--wing:6.5%}
 .monitor[data-wide] .report-window{
   height:auto;aspect-ratio:16 / calc(9 * var(--wide-scale))
@@ -996,51 +1004,90 @@ body.watch.video main{padding-bottom:0}
 @container (width < 375px){
  [data-format=social] .moving .mount iframe{transform-origin:top left;width:200%;height:200%;transform:scale(.5)}
 }
-/* The scrollable titles live only under the projection. Their centres
-   follow the three frames. The slim track is also a draggable control. */
-.report-rail{grid-area:2/2;width:var(--stage-width);justify-self:center;min-width:0}
-.enhanced .lineup{
-  display:flex;width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
-  scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:auto
+/* Match the two neighboring frames. Only the list button stays fixed. */
+.enhanced .story-nav{
+  grid-area:2/2;width:var(--stage-width);min-width:0;justify-self:center;
+  container:storynav / inline-size;display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:clamp(10px,1.4vw,26px);margin-top:clamp(15px,2.5svh,32px);
+  line-height:1.2;user-select:none;touch-action:pan-y pinch-zoom
 }
-.lineup::-webkit-scrollbar{display:none}
-.enhanced .lineup.dragging{scroll-snap-type:none}
-.enhanced .lineup.dragging,.enhanced .lineup.dragging .cue{cursor:grabbing}
-.enhanced .lineup .cue{user-select:none}
-.enhanced .report{flex:0 0 calc(100% / 3);min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
-.enhanced .cue{
-  display:block;width:100%;height:100%;padding:1.05em .64em .12em;
-  min-height:3.8em;line-height:1.22;text-align:center;
-  font-size:clamp(16px,1.18vw,24px);text-wrap:balance;overflow-wrap:anywhere;
-  color:var(--muted);transition:color .2s ease-out
+.story-nav button{
+  display:flex;align-items:center;gap:.48em;min-height:46px;
+  font-size:clamp(16px,1.18vw,24px);touch-action:pan-y pinch-zoom
 }
-.enhanced .cue:is([aria-pressed=true],.aligned){font-weight:600;color:var(--accent)}
-.cue span{
-  -webkit-box-decoration-break:clone;box-decoration-break:clone;
-  background:linear-gradient(-1deg,transparent 9%,color-mix(in srgb,var(--accent) calc(var(--wash) * 100%),transparent) 10% 90%,transparent 91%) left 56%/0 1em no-repeat;
-  transition:background-size .32s ease-out
+.story-nav .story-list{
+  color:var(--copy);font-weight:500;font-size:clamp(15px,1.09vw,22px);
+  white-space:nowrap;justify-content:center;min-width:44px
 }
-.enhanced .cue:is(:hover,:focus-visible) span{color:var(--ink);background-size:100% 1em}
-.report-set.enhanced .cue:focus-visible{outline-offset:-3px}
-.monitor[data-hint=before] [data-place=before] .report-image,
-.monitor[data-hint=after] [data-place=after] .report-image{opacity:.8}
-.report-rail input{
-  appearance:none;display:block;margin:0 auto;width:88%;height:35px;padding:0;border:0;
-  background:linear-gradient(var(--rule),var(--rule)) center/100% 2px no-repeat;
-  cursor:ew-resize;accent-color:var(--accent);touch-action:pan-y
+.story-list svg{width:1.2em}
+.story-nav .story-neighbor{
+  flex-direction:column;align-items:flex-start;gap:.28em;
+  color:var(--muted);text-align:left;min-width:0
 }
-.report-rail input::-webkit-slider-thumb{
-  appearance:none;width:var(--part);height:24px;
-  background:linear-gradient(var(--accent),var(--accent)) center/100% 3px no-repeat
+.story-nav .story-next{align-items:flex-end;text-align:right}
+.story-neighbor span{display:flex;align-items:center;gap:.4em;font-size:.87em}
+.story-neighbor svg{width:1.12em}
+.story-neighbor strong{font-weight:570;color:var(--accent);text-wrap:pretty}
+.story-list span,.story-neighbor strong{
+  background:linear-gradient(-1deg,transparent 7%,color-mix(in srgb,var(--accent) calc(var(--wash) * 100%),transparent) 11% 88%,transparent 92%) left 63%/0 1em no-repeat
 }
-.report-rail input::-moz-range-thumb{
-  border:0;width:var(--part);height:24px;
-  background:linear-gradient(var(--accent),var(--accent)) center/100% 3px no-repeat
+.story-list:is(:hover,:focus-visible) span,.story-neighbor:is(:hover,:focus-visible) strong{background-size:100% 1em;color:var(--ink)}
+.story-list:is(:hover,:focus-visible) svg,.story-neighbor:is(:hover,:focus-visible) span{color:var(--accent)}
+.monitor:has(.story-prev:is(:hover,:focus-visible)) [data-place=before] .report-image,
+.monitor:has(.story-next:is(:hover,:focus-visible)) [data-place=after] .report-image{opacity:.78}
+@media(prefers-reduced-motion:no-preference){
+ .story-list span,.story-neighbor strong{transition:background-size .3s cubic-bezier(.25,.08,.25,1)}
+ .story-neighbor svg{transition:transform .22s ease-out}
+ .story-prev:is(:hover,:focus-visible) svg{transform:translateX(-3px)}
+ .story-next:is(:hover,:focus-visible) svg{transform:translateX(3px)}
 }
-.report-rail input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-@media(forced-colors:active){.report-rail input{appearance:auto}}
+@container storynav (max-width:620px){
+ .story-nav button{font-size:clamp(15px,4.25cqi,17px)}
+ .story-nav .story-list{flex-direction:column;gap:.3em;font-size:14px}
+ .story-list svg{width:1.43em}
+ .story-neighbor strong{text-wrap:balance}
+}
+@container storynav (max-width:445px){
+ .story-list span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ .story-nav .story-list{border-radius:50%;border:1px solid var(--rule);width:44px;height:44px;min-height:44px}
+ .story-nav .story-list:is(:hover,:focus-visible){border-color:var(--accent)}
+}
+
+/* The collection index stays out of the layout until requested. */
+.story-picker{
+  width:min(470px,92vw);max-height:min(88dvh,850px);
+  border-radius:14px;box-shadow:0 16px 80px #080c1826;
+  background:var(--paper);color:var(--ink);padding:0;
+  overflow:hidden;overscroll-behavior:contain
+}
+.story-picker[open]{display:flex;flex-direction:column}
+.story-picker::backdrop{background:#080e18a6}
+.picker-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 14px 10px 24px;gap:8px;border-bottom:1px solid var(--rule)
+}
+.picker-head h2{font-size:clamp(24px,4.8vw,30px);letter-spacing:-.025em;line-height:1.1;padding-top:.14em}
+.story-picker .picker-head button{display:grid;place-items:center;width:44px;height:44px;flex:none;color:var(--copy)}
+.story-picker .picker-head button:hover{color:var(--accent)}
+.story-picker .lineup{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:7px 11px 12px}
+.story-picker .cue{
+  width:100%;min-height:52px;display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) 1.1em;
+  gap:.8em;padding:8px 12px;border-radius:7px;outline-offset:-3px;
+  font-size:clamp(16px,1.16vw,19px);line-height:1.18;text-align:left;font-weight:480
+}
+.story-picker .cue img{width:62px;height:43px;object-fit:cover;border-radius:3px}
+.story-picker .cue svg{width:.94em;visibility:hidden}
+.story-picker .cue[aria-pressed=true]{
+  color:var(--accent);font-weight:610;background:color-mix(in srgb,var(--accent) 10%,transparent)
+}
+.story-picker .cue[aria-pressed=true] svg{visibility:visible}
+.story-picker .cue:is(:hover,:focus-visible){color:var(--accent)}
+@media(max-width:500px){
+  .story-picker .cue{padding:8px;gap:.62em}
+  .story-picker .cue img{width:51px;height:39px}
+  .picker-head{padding:10px 10px 7px 18px}
+}
 @media(max-width:1200px){
- .enhanced .cue{font-size:clamp(15px,1.37vw,17px)}
  .report-links{gap:1em}
  .video .report-info h2{font-size:min(13cqi,8.3svh)}
 }
@@ -1053,39 +1100,35 @@ body.watch.video main{padding-bottom:0}
  .reporting{--row:clamp(65px,8svh,100px);--edge:clamp(9px,1.85vw,17px)}
  .report-set.enhanced{--stage-width:100%;--height:min(41svh,73vw,650px);--arrow:clamp(40px,5.2vw,54px)}
  .enhanced .monitor{
-   grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(var(--height),auto) auto auto;
    min-height:0;padding:0 0 clamp(24px,3.6svh,45px)
  }
  .enhanced .report-info{grid-area:3/1;margin-block-end:0;min-width:0;width:min(100%,740px);justify-self:center;padding-top:clamp(16px,2.7svh,34px)}
  .enhanced .report-window,.enhanced .step-report{grid-area:1/1}
- .enhanced .report-rail{grid-area:2/1}
- .report-rail input{width:94%}
+ .enhanced .story-nav{grid-area:2/1;margin-top:12px}
  .enhanced .report-window{width:100%}
  .enhanced .report-info h2{font-size:clamp(39px,8vw,68px);margin:.25em 0 .23em}
  .report-info h2 em{display:inline}
  .report-info .synopsis{max-width:57ch;font-size:clamp(17px,2.36vw,24px)}
  .report-info .report-credit{font-size:clamp(15px,2vw,20px);margin-top:.6em}
  .report-links{margin-top:clamp(16px,2svh,24px)}
- .enhanced .cue{font-size:clamp(16px,2vw,20px)}
  .report-set:not(.enhanced) .report-view{grid-template-columns:1fr}
  .report-set:not(.enhanced) .report-window{grid-row:1}
 }
 @media(max-width:620px){
  .reporting{--row:clamp(66px,8.65svh,85px)}
- .formats{font-size:clamp(15px,4.2vw,19px);gap:2vw;justify-content:space-between}
- .formats a{width:32%;text-wrap:balance}
+ .formats{font-size:clamp(16px,4.55vw,21px);gap:2vw;justify-content:space-between}
+ .formats a+a::after{right:calc(100% + 1vw);height:1.72em}
+ .formats a{width:32%;text-wrap:balance;padding-inline:0}
  .formats b{max-width:5.8em}
  .formats b::before{inset:-.02em -.2em .02em;clip-path:polygon(0 4%,99% 0,100% 96%,1% 100%)}
  .report-set.enhanced{--height:min(35svh,77vw);--arrow:39px}
  .enhanced .report-info h2{font-size:clamp(34px,9.35vw,52px);line-height:1.04;margin:.23em 0}
- .enhanced .report-info{padding-top:9px}
+ .enhanced .report-info{padding-top:20px}
  .enhanced .monitor{padding-bottom:23px}
- .enhanced .cue{padding:.8em .3em .1em;font-size:clamp(14px,3.8vw,17px)}
- .report-rail input{height:32px;width:100%}
  .monitor[data-wide]{--stage-width:100vw}
  .monitor[data-wide] .report-window{width:var(--stage-width)}
- .monitor[data-wide] .report-rail{width:100%}
- .enhanced .cue{min-height:4.65em}
+ .monitor[data-wide] .story-nav{width:100%}
  .report-links{gap:20px}
  .report-links .watch-report{font-size:16px}
  .video .report-info .publisher{font-size:14px}
@@ -1097,21 +1140,19 @@ body.watch.video main{padding-bottom:0}
  .monitor[data-wide] .step-report svg{width:87%;stroke-width:2}
 }
 @media(max-width:359px){
- .formats{font-size:14px}
+ .formats{font-size:15px}
  .report-links{gap:13px}
  .report-info .synopsis{font-size:16px}
  .video .report-links a{font-size:14px}
- .enhanced .cue{font-size:13px}
 }
 @media(max-height:530px) and (orientation:landscape){
  .reporting{--row:56px;--shelf:82px;--edge:8px}
  .monitor[data-wide]{--stage-width:min(100%,var(--height) * 1.82)}
  .formats{font-size:16px}
  .report-set.enhanced{--height:clamp(205px,52svh,31vw)}
- .enhanced .monitor{grid-template-columns:42% 55%;grid-template-rows:auto auto;gap:0 3%;padding:6px 0 16px}
+ .enhanced .monitor{grid-template-columns:42% 55%;grid-template-rows:minmax(var(--height),auto) auto;gap:0 3%;padding:6px 0 16px}
  .enhanced .report-window,.enhanced .step-report{grid-area:1/2}
- .enhanced .report-rail{grid-area:2/2}
- .enhanced .cue{font-size:14px;padding:.55em .25em 0;min-height:44px}
+ .enhanced .story-nav{grid-area:2/2;margin-top:7px}
  .enhanced .report-info{grid-area:1/1/3/2;margin-block-end:5svh}
  .enhanced .report-info h2{font-size:clamp(30px,9svh,46px);margin:7px 0}
  .report-info h2 em{display:inline}
@@ -1120,7 +1161,7 @@ body.watch.video main{padding-bottom:0}
  .video .report-links a,.report-links .watch-report{font-size:14px}
 }
 </style>
-<script defer src="site-02a75d77.js"></script><script defer src="social-player-ccb46543.js"></script><script defer src="reporting-e56019cb.js"></script><script defer src="pointer-6f69b95b.js"></script></head>
+<script defer src="site-02a75d77.js"></script><script defer src="social-player-ccb46543.js"></script><script defer src="reporting-ab06ae66.js"></script><script defer src="pointer-6f69b95b.js"></script></head>
 <body id="top" class="watch video"><a class="skip" href="#content">Skip to content</a>
     <header class="mast"><a class="brand" aria-label="River Zhang home · Video journalist, producer and editor" href="index.html"><strong class="wordmark"><span class="lettering">River Zhang</span><span class="ink-dot" aria-hidden="true"></span></strong></a>
     <button class="toggle" aria-controls="menu" aria-expanded="false">Menu <span></span></button>
@@ -1132,10 +1173,15 @@ body.watch.video main{padding-bottom:0}
           <div class="monitor">
             <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
             <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+            <div class="story-nav">
+              <button class="story-neighbor story-prev"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Previous</span> <strong></strong></button>
+              <button class="story-list" aria-haspopup="dialog" aria-controls="stories-assignment" title="All 7 stories"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><span>All 7 stories</span></button>
+              <button class="story-neighbor story-next"><span>Up next<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span> <strong></strong></button>
+            </div>
           </div>
           <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="social">
               <button class="cue" aria-controls="view-PKRexEXOWDg" aria-pressed="false">
-                <span>Inside the hearing room</span>
+                <img src="portrait-PKRexEXOWDg.jpg" loading="lazy" alt="" style="object-position:50% 32%"><span>Inside the hearing room</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-PKRexEXOWDg" data-format="social">
                 <div class="report-info">
@@ -1154,7 +1200,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-pd9E6zNOg84" aria-pressed="false">
-                <span>Washington shooting dispatch</span>
+                <img src="ap-pd9E6zNOg84.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>Washington shooting dispatch</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-pd9E6zNOg84" data-format="digital">
                 <div class="report-info">
@@ -1173,7 +1219,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social" id="checkpoint">
               <button class="cue" aria-controls="view-q0wT-Wp7oU8" aria-pressed="false">
-                <span>DC residents on police checkpoints</span>
+                <img src="portrait-q0wT-Wp7oU8.jpg" loading="lazy" alt="" style="object-position:50% 42%"><span>DC residents on police checkpoints</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-q0wT-Wp7oU8" data-format="social">
                 <div class="report-info">
@@ -1192,7 +1238,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-UVfp4xi6evE" aria-pressed="false">
-                <span>The Walk for Peace</span>
+                <img src="portrait-UVfp4xi6evE.jpg" loading="lazy" alt="" style="object-position:50% 19%"><span>The Walk for Peace</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-UVfp4xi6evE" data-format="social">
                 <div class="report-info">
@@ -1211,7 +1257,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view--65u1bKDI4U" aria-pressed="false">
-                <span>Jensen Huang’s Senate hearing</span>
+                <img src="portrait--65u1bKDI4U.jpg" loading="lazy" alt="" style="object-position:50% 25%"><span>Jensen Huang’s Senate hearing</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view--65u1bKDI4U" data-format="social">
                 <div class="report-info">
@@ -1230,7 +1276,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-_wLqtl2X_xc" aria-pressed="false">
-                <span>Leaving the State Department</span>
+                <img src="portrait-_wLqtl2X_xc.jpg" loading="lazy" alt="" style="object-position:50% 11%"><span>Leaving the State Department</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-_wLqtl2X_xc" data-format="social">
                 <div class="report-info">
@@ -1249,7 +1295,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-RfLblVKLPm4" aria-pressed="false">
-                <span>Epstein survivors at the Capitol</span>
+                <img src="portrait-RfLblVKLPm4.jpg" loading="lazy" alt="" style="object-position:50% 16%"><span>Epstein survivors at the Capitol</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-RfLblVKLPm4" data-format="social">
                 <div class="report-info">
@@ -1267,15 +1313,24 @@ body.watch.video main{padding-bottom:0}
                 </div>
               </div>
             </article></div>
+          <dialog class="story-picker" id="stories-assignment" aria-labelledby="stories-title-assignment">
+            <div class="picker-head"><h2 id="stories-title-assignment">Field reporting</h2>
+              <button aria-label="Close story list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+          </dialog>
           <p class="sr" role="status" aria-atomic="true"></p>
         </section><section class="report-set" id="producing" aria-label="Producing &amp; editing">
           <div class="monitor">
             <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
             <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+            <div class="story-nav">
+              <button class="story-neighbor story-prev"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Previous</span> <strong></strong></button>
+              <button class="story-list" aria-haspopup="dialog" aria-controls="stories-producing" title="All 8 stories"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><span>All 8 stories</span></button>
+              <button class="story-neighbor story-next"><span>Up next<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span> <strong></strong></button>
+            </div>
           </div>
           <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-5bRi88twlh8" aria-pressed="false">
-                <span>Inside the Rose Garden Club</span>
+                <img src="ap-5bRi88twlh8.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>Inside the Rose Garden Club</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-5bRi88twlh8" data-format="digital">
                 <div class="report-info">
@@ -1294,7 +1349,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-Q4A3-Iz2mig" aria-pressed="false">
-                <span>Mamdani’s prospects as mayor</span>
+                <img src="portrait-Q4A3-Iz2mig.jpg" loading="lazy" alt="" style="object-position:50% 55%"><span>Mamdani’s prospects as mayor</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-Q4A3-Iz2mig" data-format="social">
                 <div class="report-info">
@@ -1313,7 +1368,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-00ZOWUefwk8" aria-pressed="false">
-                <span>Fact-checking claims about autism</span>
+                <img src="ap-00ZOWUefwk8.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>Fact-checking claims about autism</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-00ZOWUefwk8" data-format="digital">
                 <div class="report-info">
@@ -1332,7 +1387,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-D_L7mzbNl7I" aria-pressed="false">
-                <span>At the table with tech CEOs</span>
+                <img src="portrait-D_L7mzbNl7I.jpg" loading="lazy" alt="" style="object-position:50% 48%"><span>At the table with tech CEOs</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-D_L7mzbNl7I" data-format="social">
                 <div class="report-info">
@@ -1351,7 +1406,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-ttnglBugHdI" aria-pressed="false">
-                <span>What the East Wing held</span>
+                <img src="portrait-ttnglBugHdI.jpg" loading="lazy" alt="" style="object-position:50% 68%"><span>What the East Wing held</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-ttnglBugHdI" data-format="social">
                 <div class="report-info">
@@ -1370,7 +1425,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-H1x6zKffWms" aria-pressed="false">
-                <span>A year in U.S. politics</span>
+                <img src="ap-H1x6zKffWms.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>A year in U.S. politics</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-H1x6zKffWms" data-format="digital">
                 <div class="report-info">
@@ -1389,7 +1444,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-hlsLnYOP2z8" aria-pressed="false">
-                <span>Trump interrupts a question to Mamdani</span>
+                <img src="portrait-hlsLnYOP2z8.jpg" loading="lazy" alt="" style="object-position:50% 41%"><span>Trump interrupts a question to Mamdani</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-hlsLnYOP2z8" data-format="social">
                 <div class="report-info">
@@ -1408,7 +1463,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-e5oEtZ7G2WQ" aria-pressed="false">
-                <span>A spill in the Potomac</span>
+                <img src="portrait-e5oEtZ7G2WQ.jpg" loading="lazy" alt="" style="object-position:50% 50%"><span>A spill in the Potomac</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-e5oEtZ7G2WQ" data-format="social">
                 <div class="report-info">
@@ -1426,15 +1481,24 @@ body.watch.video main{padding-bottom:0}
                 </div>
               </div>
             </article></div>
+          <dialog class="story-picker" id="stories-producing" aria-labelledby="stories-title-producing">
+            <div class="picker-head"><h2 id="stories-title-producing">Producing &amp; editing</h2>
+              <button aria-label="Close story list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+          </dialog>
           <p class="sr" role="status" aria-atomic="true"></p>
         </section><section class="report-set" id="on-camera" aria-label="Reporter on camera">
           <div class="monitor">
             <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
             <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+            <div class="story-nav">
+              <button class="story-neighbor story-prev"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Previous</span> <strong></strong></button>
+              <button class="story-list" aria-haspopup="dialog" aria-controls="stories-on-camera" title="All 7 stories"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg><span>All 7 stories</span></button>
+              <button class="story-neighbor story-next"><span>Up next<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span> <strong></strong></button>
+            </div>
           </div>
           <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-z26gyekHu8w" aria-pressed="false">
-                <span>The Lutnick hearing</span>
+                <img src="ap-z26gyekHu8w.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>The Lutnick hearing</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-z26gyekHu8w" data-format="digital">
                 <div class="report-info">
@@ -1453,7 +1517,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-UHa6UWJQ6XE" aria-pressed="false">
-                <span>A note on a ceasefire</span>
+                <img src="portrait-UHa6UWJQ6XE.jpg" loading="lazy" alt="" style="object-position:50% 57%"><span>A note on a ceasefire</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-UHa6UWJQ6XE" data-format="social">
                 <div class="report-info">
@@ -1472,7 +1536,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-5VGdl8nsxO0" aria-pressed="false">
-                <span>Washington and Caracas</span>
+                <img src="ap-5VGdl8nsxO0.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>Washington and Caracas</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-5VGdl8nsxO0" data-format="digital">
                 <div class="report-info">
@@ -1491,7 +1555,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-t7Y_piRqdGE" aria-pressed="false">
-                <span>Holidays at the White House</span>
+                <img src="portrait-t7Y_piRqdGE.jpg" loading="lazy" alt="" style="object-position:50% 7%"><span>Holidays at the White House</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-t7Y_piRqdGE" data-format="social">
                 <div class="report-info">
@@ -1510,7 +1574,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="digital">
               <button class="cue" aria-controls="view-nr61D5vLLsM" aria-pressed="false">
-                <span>ICE at the Winter Olympics</span>
+                <img src="ap-nr61D5vLLsM.webp" loading="lazy" alt="" style="object-position:50% 50%"><span>ICE at the Winter Olympics</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-nr61D5vLLsM" data-format="digital">
                 <div class="report-info">
@@ -1529,7 +1593,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-sy68XdoErf0" aria-pressed="false">
-                <span>Reading AP election maps</span>
+                <img src="portrait-sy68XdoErf0.jpg" loading="lazy" alt="" style="object-position:50% 1%"><span>Reading AP election maps</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-sy68XdoErf0" data-format="social">
                 <div class="report-info">
@@ -1548,7 +1612,7 @@ body.watch.video main{padding-bottom:0}
               </div>
             </article><article class="report" data-format="social">
               <button class="cue" aria-controls="view-3Kteg3KayLQ" aria-pressed="false">
-                <span>Selling the OBBB tax bill</span>
+                <img src="portrait-3Kteg3KayLQ.jpg" loading="lazy" alt="" style="object-position:50% 45%"><span>Selling the OBBB tax bill</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
               </button>
               <div class="report-view" id="view-3Kteg3KayLQ" data-format="social">
                 <div class="report-info">
@@ -1566,6 +1630,10 @@ body.watch.video main{padding-bottom:0}
                 </div>
               </div>
             </article></div>
+          <dialog class="story-picker" id="stories-on-camera" aria-labelledby="stories-title-on-camera">
+            <div class="picker-head"><h2 id="stories-title-on-camera">Reporter on camera</h2>
+              <button aria-label="Close story list"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+          </dialog>
           <p class="sr" role="status" aria-atomic="true"></p>
         </section>
     </div></main><dialog class="theater" aria-labelledby="player-title">
