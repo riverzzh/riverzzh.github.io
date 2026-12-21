@@ -896,7 +896,6 @@ body.watch.video main{padding-bottom:0}
   --room:calc(100svh - var(--bar) - var(--row) - 1px);
   --height:min(35vw, max(300px, var(--room) - var(--shelf) - 4svh),840px);
   --portrait:calc(var(--height) * .5625);
-  --landscape:min(100%,var(--height) * 16 / 9);
   --arrow:clamp(42px,3.35vw,66px);
   --glide:.42s cubic-bezier(.22,.72,.2,1);
   --stage-width:min(100%,var(--height) * 1.82);
@@ -927,8 +926,14 @@ body.watch.video main{padding-bottom:0}
 .enhanced [data-place=center] .report-image{
   pointer-events:auto;opacity:1;visibility:visible;transition-delay:0s
 }
+/* Leave a narrow slice of each neighbour in view. The active story keeps
+   its entire 16:9 picture, with the same centre as the titles beneath it. */
+.monitor[data-wide]{--wide-scale:.84;--wing:6.5%}
+.monitor[data-wide] .report-window{
+  height:auto;aspect-ratio:16 / calc(9 * var(--wide-scale))
+}
 .enhanced [data-place=center][data-format=digital] .report-image{
-  width:var(--landscape);height:auto;aspect-ratio:16/9
+  width:calc(100% * var(--wide-scale));height:100%
 }
 .enhanced .report-image:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
 .enhanced [data-place=before] .report-image,.enhanced [data-place=after] .report-image{
@@ -938,8 +943,9 @@ body.watch.video main{padding-bottom:0}
 .enhanced [data-place=after] .report-image{left:calc(100% - var(--wing) / 2)}
 .enhanced [data-place=before] .report-window{mask-image:linear-gradient(90deg,#0004,#000 31%)}
 .enhanced [data-place=after] .report-window{mask-image:linear-gradient(270deg,#0004,#000 31%)}
-.monitor[data-wide] [data-place=before] .report-image,
-.monitor[data-wide] [data-place=after] .report-image{opacity:0;visibility:hidden}
+.monitor[data-wide] [data-place=before] .report-window{mask-image:linear-gradient(90deg,#0009,#000 var(--wing))}
+.monitor[data-wide] [data-place=after] .report-window{mask-image:linear-gradient(270deg,#0009,#000 var(--wing))}
+.monitor[data-wide] :is([data-place=before],[data-place=after]) .report-image{opacity:.62}
 .enhanced .report-view[data-place=left] .report-image{left:-30%}
 .enhanced .report-view[data-place=right] .report-image{left:130%}
 .report-play,.step-report span{
@@ -964,7 +970,11 @@ body.watch.video main{padding-bottom:0}
 .step-report.following{justify-self:end;justify-items:end;padding-right:var(--indent)}
 .step-report span{width:var(--arrow);border-color:transparent}
 .step-report svg{width:52%}
-.monitor[data-wide] .step-report{height:var(--arrow);width:var(--arrow);padding:0;margin-inline:calc(var(--outer) + var(--indent))}
+.monitor[data-wide] .step-report{
+  height:83%;width:calc(var(--stage-width) * .065);padding:0;justify-items:center
+}
+.monitor[data-wide] .step-report span{width:clamp(28px,2.4vw,46px);background:#141512a6}
+.monitor[data-wide] .step-report svg{width:62%}
 .step-report:is(:hover,:focus-visible) span,.report-image:is(:hover,:focus-visible) .report-play{
   background:var(--accent);color:var(--contrast)
 }
@@ -1011,8 +1021,8 @@ body.watch.video main{padding-bottom:0}
 }
 .enhanced .cue:is(:hover,:focus-visible) span{color:var(--ink);background-size:100% 1em}
 .report-set.enhanced .cue:focus-visible{outline-offset:-3px}
-.monitor[data-hint=before]:not([data-wide]) [data-place=before] .report-image,
-.monitor[data-hint=after]:not([data-wide]) [data-place=after] .report-image{opacity:.8}
+.monitor[data-hint=before] [data-place=before] .report-image,
+.monitor[data-hint=after] [data-place=after] .report-image{opacity:.8}
 .report-rail input{
   appearance:none;display:block;margin:0 auto;width:88%;height:35px;padding:0;border:0;
   background:linear-gradient(var(--rule),var(--rule)) center/100% 2px no-repeat;
@@ -1071,12 +1081,19 @@ body.watch.video main{padding-bottom:0}
  .enhanced .monitor{padding-bottom:23px}
  .enhanced .cue{padding:.8em .3em .1em;font-size:clamp(14px,3.8vw,17px)}
  .report-rail input{height:32px;width:100%}
- .monitor[data-wide] .report-window{width:min(100vw,var(--height) * 16 / 9)}
- .monitor[data-wide] .step-report{--indent:calc(10% - var(--arrow) / 2)}
+ .monitor[data-wide]{--stage-width:100vw}
+ .monitor[data-wide] .report-window{width:var(--stage-width)}
+ .monitor[data-wide] .report-rail{width:100%}
  .enhanced .cue{min-height:4.65em}
  .report-links{gap:20px}
  .report-links .watch-report{font-size:16px}
  .video .report-info .publisher{font-size:14px}
+}
+@media(max-width:620px),(max-height:530px) and (orientation:landscape) and (max-width:960px){
+ .monitor[data-wide] .step-report{justify-items:start}
+ .monitor[data-wide] .step-report.following{justify-items:end}
+ .monitor[data-wide] .step-report span{width:clamp(22px,6.5vw,28px);background:#16161088;backdrop-filter:none}
+ .monitor[data-wide] .step-report svg{width:87%;stroke-width:2}
 }
 @media(max-width:359px){
  .formats{font-size:14px}
@@ -1087,6 +1104,7 @@ body.watch.video main{padding-bottom:0}
 }
 @media(max-height:530px) and (orientation:landscape){
  .reporting{--row:56px;--shelf:82px;--edge:8px}
+ .monitor[data-wide]{--stage-width:min(100%,var(--height) * 1.82)}
  .formats{font-size:16px}
  .report-set.enhanced{--height:clamp(205px,52svh,31vw)}
  .enhanced .monitor{grid-template-columns:42% 55%;grid-template-rows:auto auto;gap:0 3%;padding:6px 0 16px}
