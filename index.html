@@ -670,7 +670,8 @@ html[data-theme="dark"] .appearance svg:last-child{display:none}
    separate from it, so flipping a print never opens a movie by accident. */
 .field-print{
   --edge:clamp(6px,.58vw,12px);--print:#fffef9;
-  position:relative;width:min(100%,max(405px,73svh));justify-self:center;
+  --stack-space:min(100%,max(405px,73svh));
+  position:relative;width:calc(var(--stack-space) * .9);justify-self:center;
   isolation:isolate
 }
 .print-stack{position:relative;aspect-ratio:1.16}
@@ -724,7 +725,7 @@ html[data-theme="dark"] .appearance svg:last-child{display:none}
  .lead{padding-inline:1vw;gap:5vw;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr)}
  .hello-copy h1{font-size:7vw}
  .hello-copy p{font-size:clamp(17px,1.75vw,20px)}
- .field-print{width:93%}
+ .field-print{--stack-space:93%}
 }
 @media(max-width:1260px){
  .portrait-note,.preview-note{left:16%;top:-7%;transform:translate(-45%,-96%) rotate(-6deg)}
@@ -732,11 +733,11 @@ html[data-theme="dark"] .appearance svg:last-child{display:none}
 }
 @media(max-width:760px),(max-width:1020px) and (orientation:portrait){
  .lead{display:flex;flex-direction:column;align-items:start;justify-content:center;gap:clamp(32px,9vw,52px);padding:clamp(54px,7svh,86px) 2vw clamp(22px,4svh,58px);max-width:590px;min-height:calc(100svh - var(--bar))}
- .field-print{order:-1;width:min(91%,42svh);min-width:min(91%,275px);align-self:center;--edge:5px}
+ .field-print{order:-1;--stack-space:min(91%,max(275px,42svh));align-self:center;--edge:5px}
  .print-stack{aspect-ratio:1.25}
  .print-frame .river-portrait{object-position:50% 15%}
  .field-print figcaption{font-size:clamp(15px,4vw,21px)}
- .portrait-note,.preview-note{top:-7%;left:15%;transform:translate(-23%,-100%) rotate(-5deg)}
+ .portrait-note,.preview-note{top:calc(-7% - .6em);left:15%;transform:translate(-23%,-100%) rotate(-5deg)}
  .preview-note{top:-4%}
  .feed-note{top:0}
  .pause-print{width:40px;min-height:40px;font-size:16px}
@@ -746,7 +747,7 @@ html[data-theme="dark"] .appearance svg:last-child{display:none}
 }
 @media(min-width:560px) and (max-width:900px) and (max-height:510px) and (orientation:landscape){
  .lead{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:3.6vw;max-width:none;padding:38px 0 22px}
- .field-print{order:0;width:95%;min-width:0;margin-top:16px}
+ .field-print{order:0;--stack-space:95%;margin-top:16px}
  .hello-copy h1{font-size:6.95vw}
  .hello-copy p{font-size:clamp(15px,2.2vw,18px);line-height:1.32;margin-bottom:.6em}
  .preview-hint{display:none}
