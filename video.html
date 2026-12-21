@@ -17,30 +17,38 @@
 <meta name="twitter:image" content="https://riverzzh.github.io/river-zhang.jpg">
 <link rel="canonical" href="https://riverzzh.github.io/video.html">
 <meta property="og:url" content="https://riverzzh.github.io/video.html">
-<link rel="icon" href="mark.svg"><script>// Use the visitor’s clock, including when a tab wakes up or changes time zones.
+<link rel="icon" href="mark.svg"><script>// Set the saved theme before paint. A first visit starts in daylight.
 (() => {
-  let timer;
   const root=document.documentElement;
-  const meta=document.querySelector('meta[name="theme-color"]');
-  function followClock(){
-    clearTimeout(timer);
-    const now=new Date();
-    const hour=now.getHours();
-    const theme=hour>=7&&hour<19?'light':'dark';
-    if(root.dataset.theme!==theme){
-      root.dataset.theme=theme;
-      if(meta)meta.content=theme==='light'?'#f8f5ec':'#181916';
-    }
-    if(!document.hidden)timer=setTimeout(followClock,60000-now.getSeconds()*1000-now.getMilliseconds());
+  const key='river-watch-appearance';
+  let button;
+  function apply(theme){
+    const night=theme==='dark';
+    root.dataset.theme=night?'dark':'light';
+    if(!button)return;
+    button.title=night?'Switch to daytime':'Switch to nighttime';
+    button.setAttribute('aria-label',button.title);
   }
-  followClock();
-  document.addEventListener('visibilitychange',followClock);
-  addEventListener('pageshow',followClock);
+  function restore(){
+    try{apply(localStorage.getItem(key))}
+    catch{apply(root.dataset.theme)}
+  }
+  restore();
+  addEventListener('pageshow',event=>{if(event.persisted)restore()});
+  addEventListener('storage',event=>{if(event.key===key||event.key===null)restore()});
+  document.addEventListener('DOMContentLoaded',()=>{
+    button=document.querySelector('.appearance');
+    if(!button)return;
+    apply(root.dataset.theme);
+    button.addEventListener('click',()=>{
+      apply(root.dataset.theme==='dark'?'light':'dark');
+      try{localStorage.setItem(key,root.dataset.theme)}
+      catch{/* The button still works when storage is disabled. */}
+    });
+    button.hidden=false;
+  });
 })();
-</script><style>@font-face{font-family:Sans;src:url(sans.ttf);font-display:swap}
-@font-face{font-family:Sans;src:url(bold.ttf);font-weight:700;font-display:swap}
-@font-face{font-family:Mono;src:url(mono.ttf);font-display:swap}
-*{box-sizing:border-box}
+</script><link rel="preconnect" href="https://www.youtube.com"><style>*{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;font:clamp(16px,1.18vw,21px)/1.54 Sans,Arial,sans-serif;background:var(--paper);color:var(--ink);--pad:clamp(22px,4.65vw,100px);--bar:clamp(82px,7.3vw,120px);--line:color-mix(in srgb,currentColor 26%,transparent);--gap:clamp(20px,2.25vw,40px);-webkit-font-smoothing:antialiased}
 a,button,input,textarea{font:inherit;color:inherit}
@@ -192,9 +200,6 @@ body:has(.toggle[aria-expanded=true]) .mast{position:fixed;inset:0 0 auto}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .card:hover .meta{color:var(--ink)}
 }
-
-@font-face{font-family:Film;src:url(instrument.ttf);font-display:swap}
-@font-face{font-family:Film;src:url(italic.ttf);font-style:italic;font-display:swap}
 body{--bar:clamp(70px,6.2vw,95px);--pad:clamp(22px,4vw,86px)}
 .mast{border-bottom:1px solid var(--line)}
 .brand{font-size:1.7em;letter-spacing:-.045em;gap:.38em;line-height:1}
@@ -242,49 +247,39 @@ body:not(.index) h1,body:not(.index) h2,body:not(.index) h3{letter-spacing:-.028
 body.watch{display:block;width:auto;position:static}
 .moving .mount>div{height:100%;width:100%}
 .moving iframe{position:absolute;inset:0}
-
 /* Masthead */
-body{--paper:#0d131c;--ink:#fcfaf6;--accent:#69baff;--contrast:#051525;--title:Film,Georgia,serif}
+body{--paper:#0d131c;--ink:#fcfaf6;--accent:#69baff;--contrast:#051525;--title:Newsreader,Georgia,serif}
 body.watch{--bar:clamp(84px,6.3vw,108px)}
 .watch :is(.theater,.zoom){--accent:inherit;background:var(--paper)}
 .watch dialog button:hover{color:var(--accent)}
 .mast{font-size:clamp(14px,1vw,19px);border-color:#ffffff1c}
-.watch .mast .brand{gap:clamp(15px,1.32vw,26px);letter-spacing:0;font-size:clamp(13px,.97vw,18px)}
-.watch .mast .wordmark{display:block;width:clamp(198px,16.3vw,296px)}
-.watch .mast .wordmark svg{width:100%;color:var(--ink);overflow:visible}
-.wordmark .ink-dot{fill:var(--accent);transform-box:fill-box;transform-origin:center;transition:transform .32s ease}
-.wordmark .zhang{transition:fill .36s ease;fill:currentColor}
-.brand:is(:hover,:focus-visible) .ink-dot{transform:translateY(-3px) scale(1.22)}
-.brand:is(:hover,:focus-visible) .zhang{fill:var(--accent)}
-.occupation{font:400 1em/1.32 Sans,Arial,sans-serif;color:#c1ccda;border-left:1px solid #ffffff35;padding-left:clamp(15px,1.32vw,26px)}
-.occupation span{display:block}
-.watch .mast nav a{color:#c6d0dc}
-.watch .mast nav a[aria-current],.watch .mast nav a:hover{color:var(--ink)}
-.watch .mast nav a:after{display:none}
-.watch .mast nav a[aria-current]:before{content:'';width:5px;aspect-ratio:1;background:var(--accent);border-radius:50%;position:absolute;right:calc(100% + 8px)}
-@media(max-width:1080px){
- .watch .mast nav a[aria-current]:before{display:none}
- .watch .mast nav a[aria-current]{color:var(--accent)}
+.watch .mast .brand{min-height:44px;color:var(--ink)}
+.watch .mast .wordmark{display:flex;align-items:center;font:400 clamp(28px,2.15vw,44px)/1 var(--title);letter-spacing:-.032em}
+/* Special Elite lettering, drawn once so the mark can follow the ink color in either theme. */
+@supports (mask-image:linear-gradient(black,black)){
+ .wordmark .lettering{
+  width:5.9em;height:1em;overflow:hidden;text-indent:100%;background:currentColor;
+  mask:url(river-zhang-special-elite.svg) center/contain no-repeat
+ }
+}
+@media(forced-colors:active){
+ .wordmark .lettering{width:auto;height:auto;text-indent:0;background:none;mask:none}
+}
+.wordmark .ink-dot{width:.165em;aspect-ratio:1;border-radius:50%;margin:.32em 0 0 .06em;background:var(--accent);transition:transform .32s ease}
+.brand:is(:hover,:focus-visible) .ink-dot{transform:translateY(-.31em) scale(1.14)}
+.watch .mast nav a::after{content:none}
+@media(forced-colors:active){
+ .watch .mast nav a[aria-current]{font-weight:700}
 }
 
 @media(max-width:700px){
- body.watch{--bar:76px}
- .watch .mast .brand{flex-direction:column;align-items:start;gap:2px;font-size:clamp(11.5px,3.1vw,12.5px)}
- .watch .mast .wordmark{width:clamp(176px,49vw,194px);margin-left:-2px}
- .occupation{padding-left:0;border:0;line-height:1.2}
- .occupation span{display:inline}
+ body.watch{--bar:66px}
+ .watch .mast .wordmark{font-size:clamp(21px,6.65vw,30px)}
 }
 @media(max-height:510px) and (orientation:landscape){
  body.watch{--bar:56px}
- .watch .mast .brand{flex-direction:row;align-items:center;font-size:12px;gap:12px}
- .watch .mast .wordmark{width:160px}
- .occupation{padding-left:12px;border-left:1px solid #ffffff35}
- .occupation span{display:block}
+ .watch .mast .wordmark{font-size:min(6.65vw,26px)}
 }
-@media(max-height:510px) and (orientation:landscape) and (max-width:440px){
- .occupation{display:none}
-}
-
 /* Leave the top of the next real poster in view. Keep the entire active 9:16
    picture visible, including when the phone's browser controls change size. */
 .watch.index{
@@ -337,7 +332,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 .reel-toggle{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom}
 .reel-toggle.next-reel{background:linear-gradient(transparent,color-mix(in srgb,var(--paper) 44%,transparent) var(--peek))}
 @media(hover:hover){.next-reel:hover{background:transparent}}
-.reach{display:flex;align-items:center;gap:.48em;width:fit-content;min-height:40px;color:#cfdaea;font:400 clamp(15px,1.1vw,21px)/1.2 Sans,Arial,sans-serif}
+.reach{display:flex;align-items:center;gap:.48em;width:fit-content;min-height:40px;color:#cfdaea;font:400 clamp(15px,1.1vw,21px)/1.2 var(--book)}
 .reach strong{color:var(--accent);font-size:2.14em;letter-spacing:-.055em;line-height:1.1}
 .numbers,.total-likes{display:flex;align-items:center}
 .numbers{gap:1.4em;margin-top:clamp(10px,2.5dvh,38px)}
@@ -361,7 +356,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 .up-next{border-top:1px solid #ffffff26;margin-top:var(--space);padding-top:var(--space);gap:12px;justify-content:space-between}
 .teaser{gap:clamp(10px,1.05vw,24px);text-align:left;line-height:1.24}
 .teaser img{height:var(--thumb);width:auto;aspect-ratio:9/16;object-fit:cover;border-radius:4px}
-.next-label,.count{display:block;color:var(--accent);font:normal clamp(11px,.82vw,17px)/1.35 Mono,monospace;letter-spacing:.05em;text-transform:uppercase}
+.next-label,.count{display:block;color:var(--accent);font:normal clamp(11px,.82vw,17px)/1.35 var(--book);letter-spacing:.05em;text-transform:uppercase}
 .next-title{display:block;margin-top:.3em;font-size:clamp(14px,1.13vw,24px);text-wrap:pretty}
 .browse{flex-direction:column;gap:4px;min-width:54px;min-height:44px;justify-content:center;color:#c5c4cb}
 .browse svg{width:1.3em}
@@ -376,7 +371,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 #queue::backdrop,.socialSheet::backdrop{background:#040b1299}
 #queue button:hover,.community button:hover{color:var(--accent)}
 .list-heading{gap:16px;flex:none;padding-block:10px;border-bottom:1px solid #ffffff25}
-.list-heading h2{font:400 clamp(30px,2.25vw,52px)/1.05 Film,Georgia,serif;letter-spacing:-.02em}
+.list-heading h2{font:400 clamp(30px,2.25vw,52px)/1.05 var(--title);letter-spacing:-.02em}
 .fold{display:grid;place-items:center;width:44px;height:44px;margin-left:auto}
 .playlist{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48596c transparent;padding:6px 9px 6px 5px}
 .episode{width:100%;gap:14px;padding:8px 0;text-align:left;line-height:1.23;color:#d2d1da;font-size:clamp(15px,1.1vw,22px);outline-offset:0;scroll-margin:4px}
@@ -385,7 +380,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 .episode[aria-pressed=true] b{display:block}
 .episode[aria-pressed=true] img{outline:1px solid var(--accent);outline-offset:2px}
 .episode[aria-pressed=true]{color:white;font-weight:700}
-.subtotal{display:block;color:var(--accent);margin-top:.38em;font:normal max(.82em,12px)/1.35 Sans,Arial}
+.subtotal{display:block;color:var(--accent);margin-top:.38em;font:normal max(.82em,12px)/1.35 var(--book)}
 /* Only the selected public comments appear alongside the player. */
 .panelhost{
  position:absolute;left:calc(100% - var(--edge) + clamp(24px,3.2vw,80px));top:50%;
@@ -418,7 +413,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
  .panelhost .response{column-gap:.54em}
  .panelhost .initial{font-size:1.17em}
 }
-.community{display:flex;flex-direction:column;min-height:0;max-height:min(calc(100dvh - var(--bar) - 56px),41vw,720px);font:clamp(14px,1.05vw,18px)/1.4 Sans,Arial,sans-serif}
+.community{display:flex;flex-direction:column;min-height:0;max-height:min(calc(100dvh - var(--bar) - 56px),41vw,720px);font:clamp(14px,1.05vw,18px)/1.4 var(--book)}
 .comments-heading,.hearts,.mini-social,.comment-info,.comment-origin{display:flex;align-items:center}
 .comments-heading{gap:.78em;border-bottom:1px solid var(--rule);min-height:52px;flex:none}
 .comments-heading h2{font:400 clamp(29px,2.25vw,46px)/1.1 var(--title);letter-spacing:-.016em}
@@ -498,7 +493,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
    --reel-limit:calc(100vw - 24px);--side:calc(100% - var(--pad)*2)
  }
  .storycopy{inset:auto 0 64px;height:calc(var(--below) - 64px);padding:0 var(--pad);width:100%;max-width:520px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;align-content:center}
- .storycopy h2{font:700 clamp(16px,4.4vw,22px)/1.2 Sans;letter-spacing:-.02em;grid-column:1;margin:0;text-wrap:pretty}
+ .storycopy h2{font:700 clamp(16px,4.4vw,22px)/1.2 var(--book);letter-spacing:-.02em;grid-column:1;margin:0;text-wrap:pretty}
  .numbers{grid-row:3;grid-column:1;margin:0;gap:14px}.numbers .total-likes{font-size:11px;gap:4px}.storycopy .reach{min-height:28px;gap:4px;font-size:clamp(11px,2.8vw,14px);white-space:nowrap}
  .storycopy .reach strong{font-size:1.42em;letter-spacing:-.04em}
  .storycopy .byline{grid-column:1;margin-top:2px;font-size:clamp(12px,3.33vw,15px);line-height:1.3}
@@ -521,7 +516,7 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 @media(max-height:510px) and (orientation:landscape){
  .watch.index{--edge:58vw;--above:7px;--below:0px;--peek:6dvh;--reel-gap:7px;--reel-limit:40vw;--side:calc(var(--edge) - 2 * var(--pad));--inset:10px;--button:min(6.4vw,38px)}
  .storycopy{inset:var(--bar) auto var(--reserve) var(--pad);width:var(--side);height:fit-content;padding:0;margin-block:auto;display:block}
- .storycopy h2{font:700 clamp(16px,2.5vw,24px)/1.15 Sans;margin:5px 0;letter-spacing:-.02em}
+ .storycopy h2{font:700 clamp(16px,2.5vw,24px)/1.15 var(--book);margin:5px 0;letter-spacing:-.02em}
  .storycopy .byline{font-size:12px;margin:0 0 3px}
  .numbers{margin:0}.storycopy .reach{min-height:32px;margin:0;font-size:13px}
  .storycopy .reach strong{font-size:1.5em}
@@ -551,234 +546,16 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
  .up-next{display:none}
  .index .playbar .queue-small{display:grid;width:auto;height:44px;aspect-ratio:auto;gap:2px;border:0;font-size:11px;align-content:center;white-space:nowrap}
 }
-
-/* Watch • Video Journalism */
-[hidden]{display:none!important}
-/* The three collection names share one line of type on desktop.
-   Reserved columns prevent the choices moving when the active type grows. */
-.cue,.inscription,.folio,.background summary{display:flex;align-items:center}
-.formats{
-  display:grid;grid-template-columns:.88fr 1.18fr 1.08fr;align-items:center;gap:2vw;
-  margin:0 auto;padding-block:clamp(18px,3.35svh,60px) clamp(23px,4svh,72px);
-  font:400 clamp(24px,2.54vw,68px)/1.06 var(--title)
-}
-.formats a{
-  display:inline-flex;align-items:baseline;justify-self:start;position:relative;gap:.34em;
-  white-space:nowrap;color:var(--muted);padding:.18em 0;min-height:44px;
-  transition:color .22s
-}
-.formats a:nth-child(2){justify-self:center}
-.formats a:last-child{justify-self:end}
-.formats a span{font:italic 400 clamp(13px,1.07vw,24px)/1 var(--book);align-self:flex-start;padding-top:.4em}
-.formats b{font-weight:400;letter-spacing:-.015em}
-.formats a:is(:hover,:focus-visible){color:var(--ink)}
-.formats a[aria-current]{color:var(--accent)}
-.formats a[aria-current] b{font-size:1.22em;font-style:italic}
-.formats a:after{
-  content:'';position:absolute;inset:auto -.04em -.1em;height:.16em;
-  border-top:2px solid var(--accent);border-radius:50%;rotate:-1deg;
-  transform:scaleX(0);transform-origin:left;transition:transform .28s ease-out
-}
-.formats a[aria-current]:after{transform:scaleX(1)}
-.cue,.monitor{display:none}
-.report-set{scroll-margin-top:calc(var(--bar) + 24svh)}
-.report-view{margin-bottom:36px}
-.report-image{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#15202d;isolation:isolate}
-.report-image:focus-visible{outline-offset:4px}
-.report-image img{object-fit:cover}
-.report-play{position:absolute;display:grid;place-items:center;top:50%;left:50%;width:clamp(55px,4.6vw,98px);aspect-ratio:1;border-radius:50%;background:#0d131ca6;backdrop-filter:blur(8px);border:1px solid #fff9;transform:translate(-50%,-50%);transition:background .22s,color .22s,border-color .22s}
-.report-play svg{width:37%;margin-left:3%}
-.report-image:is(:hover,:focus-visible) .report-play{background:var(--ink);color:var(--paper);border-color:transparent}
-.report-info{margin-top:clamp(16px,1.45vw,36px)}
-.report-info h2{font:400 clamp(32px,3.07vw,74px)/1.04 Film,Georgia,serif;text-wrap:pretty;margin-top:.21em}
-.publisher,.report-info .reel-link{font-size:clamp(14px,1vw,20px)}
-.publisher{display:block;color:var(--accent)}
-.report-credit{margin-top:.9em;font-size:clamp(16px,1.14vw,23px);line-height:1.4;text-wrap:balance;color:#dbe5f1}
-.report-info .reel-link{margin-top:.75em;color:#b7c4d3}
-.report-info .reel-link:is(:hover,:focus-visible){color:var(--accent)}
-.report-view[data-format="social"]{display:grid;grid-template-columns:46% 1fr;align-items:center;gap:clamp(18px,2.6vw,68px)}
-.report-view[data-format="social"] .report-image{aspect-ratio:9/16}
-.report-view[data-format="social"] .report-play{--diameter:clamp(44px,3.85vw,78px);width:var(--diameter);top:calc(100% - var(--diameter)/2 - 5%);left:calc(var(--diameter)/2 + 8%)}
-.report-view[data-format="social"] .report-info{margin-top:0}
-.report-set.enhanced{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);gap:clamp(38px,6vw,156px);align-items:start}
-.enhanced .monitor{display:block;position:sticky;top:30px}
-.enhanced .cue:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.enhanced .report-view{margin:0;animation:selectItem .36s ease-out}
-.enhanced .report{border-top:1px solid #ffffff24}
-.enhanced .report:last-child{border-bottom:1px solid #ffffff24}
-.enhanced .cue{display:flex;width:100%;gap:clamp(15px,1.6vw,42px);text-align:left;min-height:clamp(60px,9.2svh,140px);padding:12px 0;color:#bfccda;line-height:1.24;font-size:clamp(18px,1.42vw,30px);letter-spacing:-.015em;transition:color .25s}
-.cue .ordinal{font:clamp(11px,.83vw,16px) Mono;color:#8b9bb0;transition:color .22s}
-.cue[aria-expanded=true]>span:nth-child(2){font:italic 440 1.28em/1.12 var(--book);letter-spacing:-.02em}
-.cue svg{margin-left:auto;width:.8em;color:var(--accent);opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s}
-.cue:is([aria-expanded=true],:hover,:focus-visible){color:var(--ink)}
-.cue[aria-expanded=true] .ordinal{color:var(--accent)}
-.cue[aria-expanded=true] svg{opacity:1;transform:none}
-@keyframes selectItem{from{opacity:.65;transform:translateY(6px)}}
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .report-play{pointer-events:none}
- .report-image .cover-img{transition:transform .8s}
- .report-image:hover .cover-img{transform:scale(1.03)}
-}
-
-/* Watch • About */
-.portrait-page{display:grid;grid-template-columns:1fr 1.02fr;align-items:center;gap:clamp(55px,8vw,190px);padding:clamp(62px,8svh,150px) 3vw 0;min-height:calc(94svh - var(--bar))}
-.photographs{position:relative;padding:3%}
-.turn-print{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1.33;touch-action:pan-y;transform:rotate(-2.8deg)}
-.keepsake{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f3ed;color:#1a181c;padding:2.3% 2.3% 0;box-shadow:0 4px 18px #03030b3d;transform-origin:60% 85%;user-select:none;will-change:transform}
-.keepsake img{width:100%;object-fit:cover;flex:1;min-height:0;pointer-events:none}
-.keepsake:nth-child(2) img{object-fit:contain;background:inherit}
-.keepsake[data-layer="0"]{z-index:4}
-.keepsake[data-layer="1"]{z-index:3;transform:translate(2%,-1.5%) rotate(7deg)}
-.keepsake[data-layer="2"]{z-index:2;transform:translate(-1%,-1%) rotate(-2deg)}
-.keepsake[data-layer="3"]{z-index:1;transform:translate(1%,-2%) rotate(4deg)}
-.inscription{justify-content:space-between;gap:5px;flex:none;height:14%;font:italic clamp(19px,1.66vw,44px)/1 Film,Georgia,serif;padding-inline:1.4%}
-.folio{gap:1.1em;font:normal clamp(11px,.8vw,16px) Mono}
-.folio svg{width:1.65em;transition:transform .25s}
-.turn-print:hover .folio svg{transform:translateX(.25em)}
-.intro-copy{max-width:48ch;font-size:clamp(17px,1.22vw,25px);text-wrap:pretty}
-.intro-copy h1{font-size:clamp(73px,7.1vw,165px);line-height:1;margin-bottom:.24em}
-.intro-copy p{margin-bottom:1.12em;color:#d0deeb;line-height:1.53}
-.intro-copy .opening{font-size:1.27em;line-height:1.39;letter-spacing:-.02em;color:var(--ink)}
-.intro-copy p a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em;text-decoration-color:color-mix(in srgb,var(--accent) 60%,transparent);color:#fff;transition:color .2s}
-.intro-copy p a:is(:hover,:focus-visible){color:var(--accent);text-decoration-color:currentColor}
-.background{margin-top:1.5em;border-top:1px solid #ffffff2b;font-size:.91em}
-.background summary{cursor:pointer;min-height:54px;justify-content:space-between;list-style:none}
-.background summary::-webkit-details-marker{display:none}
-.background summary:hover,.background[open] summary{color:var(--accent)}
-.background summary svg{transition:transform .27s}
-.background[open] summary svg{transform:rotate(45deg)}
-.background[open] p{animation:selectItem .35s both}
-.intro-copy .more{color:var(--accent);margin-top:1em;min-height:44px}
-@media(min-width:821px){
- #assignment .cue{min-height:clamp(56px,9.13svh,140px)}
- #producing .cue{min-height:clamp(54px,8.1svh,128px)}
- #on-camera .cue{min-height:clamp(75px,12.7svh,190px);font-size:clamp(18px,1.46vw,32px)}
- .photographs{position:sticky;top:15vh}
- .report-view[data-format="social"]{grid-template-columns:min(46%,max(205px,calc((82svh - var(--bar) - 26px) * .5625))) minmax(0,1fr)}
- .report-view[data-format="social"] .report-info h2{overflow-wrap:anywhere}
- .report-info{max-width:42ch}
- .report-view[data-format="digital"] .report-info{max-width:none}
-}
-@media(max-width:1100px){
- .portrait-page{padding-inline:0;gap:6vw}
- .report-set.enhanced{grid-template-columns:1.23fr 1fr;gap:4vw}
- .report-view[data-format="social"]{gap:18px}
- .report-view[data-format="social"] .report-info h2{font-size:clamp(27px,3.32vw,36px)}
-}
-@media(max-width:820px){
- .formats{font-size:3.62vw;gap:1vw;padding-block:20px 24px}
- .formats a span{display:none}
- .formats a{align-items:center}
- .formats a[aria-current] b{font-size:1.13em}
- .report-set{scroll-margin-top:calc(var(--bar) + 128px)}
- .portrait-page{display:flex;flex-direction:column;gap:clamp(32px,7vw,52px);min-height:0;padding:42px 0 0;max-width:580px;margin:auto}
- .photographs{width:84%;padding:1%}
- .intro-copy{max-width:none}
- .intro-copy h1{font-size:clamp(63px,13.6vw,91px)}
- .intro-copy .opening{font-size:1.19em}
- .inscription{font-size:clamp(17px,4vw,22px)}
- .folio{gap:.6em;font-size:10px}
- .report-set.enhanced{display:block}
- .enhanced .monitor{display:none}
- .enhanced .cue{min-height:62px;gap:14px;padding-block:15px;font-size:clamp(17px,4.5vw,22px)}
- .enhanced .cue[aria-expanded=true]>span:nth-child(2){font:italic 400 clamp(26px,6.72vw,36px)/1.04 var(--title)}
- .enhanced .report[data-format="digital"] .cue[aria-expanded=true] svg{width:13px}
- .enhanced .report[data-format="digital"] .report-info h2{display:none}
- .enhanced .report[data-format="digital"] .report-info{margin-top:12px}
- .enhanced .report[data-format="digital"] .report-info p{margin-top:.25em}
- .cue svg{opacity:.5;transform:rotate(90deg)}
- .cue[aria-expanded=true] svg{transform:rotate(-90deg)}
- .enhanced .report-view{padding:2px 0 25px}
- .report-play{width:50px}
- .report-info h2{font-size:clamp(28px,6.5vw,38px)}
- .publisher,.report-credit,.report-info .reel-link{font-size:14px}
- .report-view[data-format="social"]{grid-template-columns:minmax(0,44%) minmax(0,1fr)}
- .report-view[data-format="social"] .report-info h2{font-size:clamp(24px,5.5vw,32px)}
- .report-credit{margin-top:.65em;line-height:1.35}
- .report-info .reel-link{margin-top:.3em}
-}
-@media(max-width:620px){
- .formats{grid-template-columns:.84fr 1fr 1fr;gap:3vw;padding:19px 0 24px;font-size:clamp(19px,5.35vw,30px)}
- .formats a{white-space:normal;line-height:1.03}
- .formats b{max-width:4.1em;text-wrap:balance}
- .formats a[aria-current] b{font-size:1.13em}
-}
-@media(max-width:550px){
- .report-view[data-format="social"]{gap:14px}
- .report-info h2{margin-top:5px}
-}
-@media(max-width:370px){
- .photographs{width:90%}
- .intro-copy{font-size:16px}
- .inscription{font-size:16px}
- .report-view[data-format="social"] .report-info h2{font-size:22px}
- .report-view[data-format="social"] .report-credit,.report-info .reel-link,.report-view[data-format="social"] .publisher{font-size:13px}
-}
-
-.report-links{display:flex;gap:0 1.4em;flex-wrap:wrap;align-items:center;margin-top:.6em}
-.report-info .report-links .reel-link{margin-top:0}
-
-/* A camera focus point, a framing guide for links and a transport for media.
-   The system pointer is only replaced after a real mouse event. */
-#finder{display:none}
-@media(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  .watch.has-finder,.watch.has-finder *{cursor:none!important}
-  .watch.has-finder #finder{
-    display:block;position:fixed;inset:0;overflow:hidden;pointer-events:none;
-    z-index:100;user-select:none;--focus:#8ccaff;--diam:clamp(52px,4.2vw,68px)
-  }
-  #finder *{pointer-events:none}
-  .finder-frame,.finder-point{position:absolute;top:0;left:0;will-change:translate}
-  .finder-frame{
-    width:21px;height:17px;color:var(--focus);filter:drop-shadow(0 1px 1.5px #021227e0);
-    transition:opacity .12s,scale .16s
-  }
-  .finder-frame span{position:absolute;width:6px;height:6px;border:solid currentColor;border-width:1.5px 0 0 1.5px;border-radius:2px 0 0 0}
-  .finder-frame span:first-child{left:0;top:0}
-  .finder-frame span:nth-child(2){right:0;top:0;rotate:90deg}
-  .finder-frame span:nth-child(3){right:0;bottom:0;rotate:180deg}
-  .finder-frame span:last-child{left:0;bottom:0;rotate:270deg}
-  .finder-point{
-    width:var(--diam);height:var(--diam);display:grid;place-items:center;
-    transition:opacity .2s ease,scale .12s ease
-  }
-  .finder-point::before{
-    content:'';position:absolute;width:5px;height:5px;border-radius:50%;
-    background:#fff;box-shadow:0 0 0 1px #06243f90,0 0 5px #2996ffab;
-    transition:scale .13s
-  }
-  #finder[data-mode="lock"] .finder-frame{color:var(--accent);transition:width .14s ease-out,height .14s ease-out,opacity .12s,scale .16s}
-  #finder[data-mode="lock"] .finder-frame span{width:9px;height:9px}
-  #finder[data-mode="lock"] .finder-point::before{background:#b9e2ff;scale:1.18}
-  #finder:not([data-mode="aim"],[data-mode="lock"]) .finder-frame{opacity:0;scale:1.55}
-  #finder:not([data-mode="aim"],[data-mode="lock"]) .finder-point::before{scale:0}
-  .finder-dial{
-    display:grid;place-items:center;position:absolute;inset:0;border-radius:50%;
-    background:#08172bd9;color:#fff;border:1px solid #e2f3ffb5;
-    box-shadow:0 3px 15px #02122742,inset 0 0 0 3px #0b1a2980;
-    transition:scale .2s cubic-bezier(.2,.74,.18,1.22),opacity .14s;
-    scale:.28;opacity:0
-  }
-  .finder-dial::before,.finder-dial::after{
-    content:'';position:absolute;inset:-1px;border:2px solid transparent;
-    border-top-color:var(--focus);border-radius:50%;rotate:-70deg;
-    transition:rotate .38s cubic-bezier(.2,.8,.24,1)
-  }
-  .finder-dial::after{rotate:110deg}
-  #finder:not([data-mode="aim"],[data-mode="lock"]) .finder-dial{scale:1;opacity:1}
-  #finder:not([data-mode="aim"],[data-mode="lock"]) .finder-dial::before{rotate:0deg}
-  #finder:not([data-mode="aim"],[data-mode="lock"]) .finder-dial::after{rotate:180deg}
-  .finder-dial svg{width:42%}
-  .finder-dial path{display:none}
-  [data-mode="play"] .f-play,.paused [data-mode="reel"] .f-play,
-  body:not(.paused) [data-mode="reel"] .f-pause,[data-mode="zoom"] .f-zoom,
-  [data-mode="next"] .f-next,[data-mode="prev"] .f-next,[data-mode="flip"] .f-flip{display:block}
-  [data-mode="prev"] .finder-dial svg{rotate:180deg}
-  #finder.pressed .finder-frame{scale:.93}
-  #finder.pressed .finder-point{scale:.84}
-  .watch:not(.paused) #finder.rest[data-mode="reel"] .finder-point{opacity:0}
-  .has-finder .report-image:hover .report-play,
-  .has-finder .stage>button:hover span{opacity:0}
+/* Keep the transport in one place while the headline changes above it.
+   Reserve room for a wrapped Up next title even when the poster is small. */
+@media(min-width:761px) and (min-height:631px){
+ .watch.index{
+   --inset:clamp(36px,calc(23dvh - 80px),18dvh);
+   --next-height:max(var(--thumb),4.7em);
+   --reserve:calc(var(--inset) + var(--button) + var(--space)*2 + var(--next-height) + clamp(18px,4.5dvh,67px))
+ }
+ .watch.index .storycopy{margin-block:auto 0}
+ .watch.index .teaser{min-height:var(--next-height)}
 }
 
 [hidden]{display:none!important}
@@ -799,24 +576,17 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
 }
 @media(min-width:1081px) and (max-width:1200px){
  .watch .mast{gap:15px;font-size:13.5px}
- .watch .mast .wordmark{width:180px}
  .watch .mast nav{gap:19px}
- .watch .mast .brand{gap:12px;font-size:12px}
- .watch .mast .occupation{padding-left:12px}
 }
 @media(max-width:700px){
  .watch .mast{gap:8px}
  .watch .mast .toggle{font-size:0;gap:0;justify-content:center;width:38px;flex-shrink:0}
  .watch .mast .toggle[aria-expanded=true] span{position:relative;background:currentColor;transform:rotate(45deg)}
  .watch .mast .toggle[aria-expanded=true] span:before{position:absolute;content:'';inset:0;background:currentColor;transform:rotate(90deg)}
- .watch .mast .wordmark{width:clamp(150px,46vw,198px)}
- .watch .mast .brand{font-size:clamp(10px,3vw,12px)}
  .contact-icons{gap:0}
 }
 @media(max-width:364px){
  .watch .mast{gap:3px}
- .watch .mast .wordmark{width:142px}
- .watch .mast .brand{font-size:9.8px}
  .contact-icons a{width:36px}
 }
 @media(max-height:350px) and (orientation:landscape){
@@ -824,354 +594,961 @@ body.watch{--bar:clamp(84px,6.3vw,108px)}
  .watch.index .storycopy h2{margin-block:3px}
 }
 
-/* The same typography and ink across the six Watch pages. */
+/* One tap switches to the theme shown on the button. */
+.contact-icons .appearance{
+ display:grid;place-items:center;width:clamp(40px,2.8vw,52px);height:44px;
+ color:var(--copy);border-radius:50%;transition:color .2s
+}
+.appearance svg{width:clamp(21px,1.52vw,27px)}
+html[data-theme="light"] .appearance svg:first-child,
+html[data-theme="dark"] .appearance svg:last-child{display:none}
+.contact-icons .appearance:is(:hover,:focus-visible){color:var(--accent)}
+.appearance:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .appearance svg{transition:transform .22s ease}
+ .appearance:hover svg{transform:rotate(-12deg) scale(1.1)}
+}
+@media(max-width:364px){
+ .contact-icons .appearance{width:36px}
+}
+
+/* Source Sans 3 for text and controls. Newsreader for titles and annotations. */
+@font-face{font-family:Source;src:url(source-sans-3.ttf) format('truetype');font-weight:200 900;font-display:swap}
 @font-face{font-family:Newsreader;src:url(newsreader.ttf);font-style:normal;font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url(newsreader-italic.ttf);font-style:italic;font-weight:200 800;font-display:swap}
-@font-face{font-family:Note;src:url(hand.ttf);font-display:swap}
 html{color-scheme:dark}
 html[data-theme="light"]{color-scheme:light}
 html body.watch{
-  --book:Newsreader,Georgia,serif;
-  --paper:#181916;--ink:#fbf5e7;--copy:#e3dfd5;--muted:#b9b9ae;--rule:#eae5d63d;
+  --book:Source,Arial,sans-serif;--title:Newsreader,Georgia,serif;
+  --paper:#181916;--ink:#fbf5e7;--copy:#e3dfd5;--muted:#b9b9ae;--rule:#eae5d638;
   --accent:#99c6f9;--contrast:#102234;--surface:#242521;
-  --grain:.039;--control:#eae5d670;
-  font-family:var(--book);background:var(--paper);color:var(--ink);
+  --grain:.026;--control:#eae5d670;--wash:.25;
+  font-family:var(--book);background:var(--paper);color:var(--ink)
 }
 html[data-theme="light"] body.watch{
-  --paper:#f8f5ec;--ink:#25251f;--copy:#393930;--muted:#605e55;--rule:#35301f38;
-  --accent:#2356a2;--contrast:#fffdf5;--surface:#fffdf7;
-  --grain:.045;--control:#35301f70;
+  --paper:#faf9f5;--ink:#1e2226;--copy:#32393e;--muted:#585f65;--rule:#2c363f30;
+  --accent:#225694;--contrast:#fff;--surface:#fffefa;
+  --grain:.018;--control:#343c4566;--wash:.15
 }
 .watch:before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(paper-grain.webp) repeat;opacity:var(--grain)}
 .watch ::selection{background:var(--accent);color:var(--contrast)}
-.watch .mast{border-color:var(--rule);font-size:clamp(17px,1.29vw,26px)}
-.watch .mast .occupation{border-color:var(--rule);font:italic 400 1.16em/1.17 var(--book);color:var(--muted)}
+.watch .mast{border-color:var(--rule);font-size:clamp(16px,1.15vw,23px);font-weight:460}
 .watch .mast nav a,.watch .contact-icons a{color:var(--copy)}
-.watch .mast nav a:is([aria-current],:hover,:focus-visible),.watch .contact-icons a:is(:focus-visible,:hover){color:var(--accent)}
-.watch .mast nav a[aria-current]:before{display:none}
+.watch .mast nav a:is([aria-current],:hover,:focus-visible){color:var(--ink)}
+.watch .contact-icons a:is(:focus-visible,:hover){color:var(--accent)}
 @media(min-width:1081px){
- .watch .mast nav a:after{
-   display:block;bottom:.4em;background:transparent;height:.31em;left:-.09em;right:-.1em;
-   border-top:2px solid var(--accent);border-radius:52% 48% 50% 44%;rotate:-2deg
- }
- .watch .mast nav a:focus-visible:after{transform:scaleX(1)}
  .watch .mast nav{gap:clamp(16px,2vw,45px)}
 }
-@media(min-width:1081px) and (max-width:1190px){
- .watch .mast{font-size:16px}
+@media(min-width:1081px) and (max-width:1200px){
+ .watch .mast{font-size:15px}
  .watch .mast nav{gap:16px}
 }
-@media(max-width:1080px){
- .watch .mast nav a[aria-current]{font-style:italic}
+/* The full-screen players and the nighttime film backdrop stay dark. */
+.watch :is(.theater,.zoom),html:not([data-theme="light"]) :is(.features,.switcher){
+  --ink:#fffaf1;--paper:#151611;--contrast:#102234;--accent:#a4cdff;--muted:#c7c4bb;color:var(--ink);color-scheme:dark;
+  --title:inherit
 }
-@media(max-width:700px){
- .watch .mast .occupation{font-size:1.12em}
-}
-@media (any-hover:hover) and (any-pointer:fine){
- .watch.has-finder #finder{--focus:var(--accent)}
- .watch.has-finder .finder-frame{filter:drop-shadow(0 0 1px var(--paper))}
- .watch.has-finder .finder-point:before{background:var(--ink);box-shadow:0 0 0 1px var(--paper)}
- .watch.has-finder .finder-dial{background:var(--accent);color:var(--contrast);border:none;box-shadow:0 3px 14px #100b0226}
- .watch.has-finder .finder-dial:before,.watch.has-finder .finder-dial:after{display:none}
-}
-.watch :is(.theater,.zoom),.features,.switcher{
-  --ink:#fffaf1;--paper:#151611;--contrast:#102234;--accent:#a4cdff;--muted:#c7c4bb;color:var(--ink);color-scheme:dark
-}
-.features,.watch :is(.theater,.zoom){background:var(--paper);font-family:var(--book)}
-.watch .dialogcaption h2{font:500 clamp(20px,1.8vw,32px)/1.1 var(--book)}
-.watch .dialogbar,.watch .dialogcaption p,.watch .direct{font-family:Sans,Arial,sans-serif}
+html:not([data-theme="light"]) .features,.watch :is(.theater,.zoom){background:var(--paper)}
+.watch .dialogcaption h2{font:500 clamp(20px,1.8vw,32px)/1.12 var(--title)}
+.watch .dialogbar,.watch .dialogcaption p,.watch .direct{font-family:var(--book)}
 .watch :is(.meta,.num,.status,.count,.next-label,.folio,.ordinal,.formats a span){
-  font-family:var(--book);letter-spacing:normal;text-transform:none;font-variant-numeric:lining-nums tabular-nums
+  font-family:var(--book);font-style:normal;letter-spacing:normal;text-transform:none;font-variant-numeric:lining-nums tabular-nums
 }
-.watch .count,.watch .folio,.watch .ordinal,.watch .formats a span,.watch .num{font-style:italic}
-.watch .count{color:var(--muted);font-size:clamp(13px,1vw,19px)}
-.watch .next-label{font:clamp(18px,1.48vw,30px)/1 Note,cursive}
-.watch .next-title{font-size:clamp(15px,1.28vw,25px)}
+.watch .count{color:var(--muted);font-size:clamp(14px,1vw,19px)}
+/* Highlights */
+.watch .next-label{font-size:clamp(14px,1vw,20px);font-weight:570}
+.watch .next-title{font-size:clamp(15px,1.14vw,23px);line-height:1.25}
 .watch .up-next{border-color:var(--rule)}
 .watch .browse{color:var(--muted)}
 .watch .browse:hover,.watch .browse:hover .count{color:var(--accent)}
-.watch .byline{color:var(--copy);font-size:clamp(16px,1.27vw,24px);font-style:italic}
+.watch .byline{color:var(--muted);font-size:clamp(16px,1.17vw,24px)}
 .watch .reel{border-radius:3px;box-shadow:0 4px 15px #120d0221}
-.watch .reach,.watch .total-likes,.watch .reel-link{color:var(--copy);font-family:Sans,Arial,sans-serif}
+.watch .reach,.watch .total-likes,.watch .reel-link{color:var(--copy);font-family:var(--book)}
 .watch .reel-link:hover{color:var(--accent)}
-.watch .reach strong{font:italic 450 2.24em/1.1 var(--book);letter-spacing:-.055em;padding-top:.12em}
+.watch .reach strong{font:550 1.8em/1.1 var(--book);letter-spacing:-.035em}
 .watch .playbar button:not(.pause),.watch .story-actions .reel-link{border-color:var(--control)}
 .watch .playbar button:not(.pause):enabled:hover{border-color:var(--ink);color:var(--accent)}
 .watch #queue,.watch .socialSheet{background:var(--surface);border-color:var(--rule)}
 .watch #queue .fold,.watch .socialSheet .fold,.watch .socialSheet .share{color:var(--ink)}
 .watch #queue button:hover,.watch .community button:hover{color:var(--accent)}
-.watch .episode{color:var(--copy);font-family:var(--book)}
+.watch .episode{color:var(--copy)}
 .watch .episode[aria-pressed=true]{color:var(--ink);font-weight:600}
+.watch .community,.watch .subtotal{font-family:var(--book)}
+.watch .author{font-weight:610}
+.watch .initial{padding:0;font-weight:550}
+.watch .comments-heading h2,.watch .list-heading h2{font-family:var(--title);letter-spacing:-.02em}
 .list-heading{border-color:var(--rule)}
 .playlist{scrollbar-color:var(--control) transparent}
-@media(min-width:761px) and (min-height:746px){
- .watch .storycopy h2{max-width:16ch}
+@media(min-width:761px) and (min-height:511px){
+ .watch .storycopy h2{font-size:clamp(24px,min(3.24vw,5.15dvh),84px);line-height:1.07;max-width:17ch;text-wrap:pretty}
 }
 @media(max-width:760px),(max-height:510px){
- .watch .storycopy h2{font:500 clamp(17px,4.85vw,23px)/1.12 var(--book);letter-spacing:-.022em}
- .watch .storycopy .byline{font-size:clamp(13px,3.6vw,16px);line-height:1.15}
- .watch .storycopy .reach strong{font-size:1.47em}
+ .watch .storycopy h2{font:500 clamp(17px,4.85vw,23px)/1.12 var(--title);letter-spacing:-.022em}
+ .watch .storycopy .byline{font-size:clamp(13px,3.6vw,16px);line-height:1.18}
+ .watch .storycopy .reach strong{font-size:1.41em}
  .watch.index .status{background:var(--paper)}
 }
 @media(max-height:510px) and (orientation:landscape){
  .watch .storycopy h2{font-size:clamp(16px,2.6vw,23px)}
  .watch .storycopy .byline{font-size:13px}
 }
-/* The film itself stays dark in daylight, including its overlaid controls. */
-.watch .bill .meta{letter-spacing:0;font:italic 400 clamp(16px,1.34vw,26px)/1.23 var(--book)}
-.watch .bill p{font:400 clamp(18px,1.5vw,29px)/1.39 var(--book);max-width:37ch}
-.watch .bill .roles{font-size:clamp(16px,1.2vw,24px);font-style:italic;color:#e2dfd7}
-.watch .screening{font:500 clamp(17px,1.36vw,25px)/1 var(--book);padding:.86em 1.28em .78em 1.1em}
-.watch .screening svg{width:1em;margin-top:-.08em}
-.program button{color:var(--copy);border-color:var(--rule);font-size:clamp(16px,1.28vw,25px)}
+/* Films and photographs */
+.watch .bill .meta{font:500 clamp(15px,1.1vw,23px)/1.3 var(--book)}
+.watch .bill p{font:400 clamp(18px,1.36vw,28px)/1.46 var(--book);max-width:43ch;text-wrap:pretty}
+.watch .bill .roles{font-size:clamp(16px,1.16vw,23px);color:var(--muted);margin-top:.82em}
+.watch .screening{font:550 clamp(16px,1.16vw,24px)/1 var(--book);padding:.91em 1.42em .91em 1.22em}
+.watch .screening svg{width:.9em}
+.program button{color:var(--copy);border-color:var(--rule);font-size:clamp(16px,1.16vw,24px);line-height:1.25;text-wrap:pretty}
 .program button:is(:hover,[aria-pressed=true]){color:var(--ink)}
 .watch .stripcopy .num{color:var(--muted)}
 .watch .program [aria-pressed=true] .num{color:var(--accent)}
 .watch .series button,.watch .modes button{color:var(--copy)}
 .watch :is(.series,.modes) button:is(:hover,[aria-pressed=true]){color:var(--accent)}
-.watch .series button[aria-pressed=true]{font-style:italic;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
-.watch .albumhead em,.watch .intro-copy em{color:var(--accent)}
-.watch .legend{font:clamp(21px,1.82vw,36px)/1 Note,cursive}
+.watch .series button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.36em;text-decoration-thickness:2px}
+.watch .intro-copy em{color:var(--accent)}
 .watch .stage button span{background:#12130e99}
 .watch .stage button:hover span{background:var(--accent);color:var(--contrast)}
 @media(min-width:761px){
- .watch .series,.watch .modes{font-size:clamp(17px,1.28vw,25px)}
+ .watch .series,.watch .modes{font-size:clamp(17px,1.16vw,23px)}
 }
 @media(max-width:760px){
  .watch .bill .meta{font-size:14px}
- .watch .bill p{font-size:17px;line-height:1.34}
- .watch .bill .roles{font-size:14px}
+ .watch .bill p{font-size:17px;line-height:1.4}
+ .watch .bill .roles{font-size:15px}
  .watch .screening{font-size:15px;height:44px;padding-inline:14px}
- .watch .switcher .count{font-size:12px}
- .program button{font-size:clamp(11px,3.15vw,16px);line-height:1.12}
+ .watch .switcher .count{font-size:13px}
+ .program button{font-size:clamp(12px,3.12vw,16px);line-height:1.16}
 }
 @media(max-width:359px){.watch .screening{font-size:14px;padding-inline:10px}}
-/* Reporting index, prints and the biography */
+/* Reporting index and biography */
 .cue .ordinal,.watch .report-info .reel-link{color:var(--muted)}
 .enhanced .report,.enhanced .report:last-child,.background{border-color:var(--rule)}
-.watch .enhanced .cue,.report-credit,.intro-copy p{color:var(--copy)}
+.watch .enhanced .cue,.intro-copy p{color:var(--copy)}
 .watch .cue:is([aria-expanded=true],:hover,:focus-visible),.watch .report-info .reel-link:hover{color:var(--accent)}
-.report-credit{font-style:italic}
+.report-credit{color:var(--muted)}
 .report-play{color:#fff}
-.report-info .publisher{font-style:italic;font-size:clamp(16px,1.25vw,25px)}
-.watch .intro-copy{font-size:clamp(19px,1.48vw,30px)}
+.report-info .publisher{font-weight:500;font-size:clamp(15px,1.07vw,23px)}
+.watch .intro-copy{font-size:clamp(18px,1.29vw,26px)}
 .intro-copy p a{color:var(--accent)}
 .intro-copy p a:is(:hover,:focus-visible){color:var(--ink)}
-.watch .inscription{font-family:Note,cursive;font-style:normal}
+.watch .inscription{font-family:var(--title);font-style:italic}
 @media(max-width:820px){
- .watch .intro-copy{font-size:clamp(18px,4.4vw,22px)}
+ .watch .intro-copy{font-size:clamp(17px,4.4vw,21px)}
+}
+
+/* A still blue dot and a wash behind the words. Native cursors handle
+   selection, dialogs and accessibility modes. No tracking over the page. */
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+ body.watch{--dot:url(dot-night.svg) 8 8;cursor:var(--dot),auto}
+ html[data-theme="light"] body.watch{--dot:url(dot-day.svg) 8 8}
+ .watch :is(.mast,main) :is(a[href],button:enabled,summary){cursor:var(--dot),pointer}
+ .watch :is(p,dialog){cursor:auto}
+ .watch .intro-copy p a{white-space:nowrap}
+}
+
+/* The slanted, feathered leading edge moves across the ink. Keep the text
+   still and the current section marked, including inside the phone menu. */
+@media (forced-colors:none){
+ .watch :where(.mast nav a,.hello-copy em,.inline-film,.inline-social,.intro-copy p a,
+               .cue>span:nth-child(2),.series button,.next-title){
+   position:relative;isolation:isolate
+ }
+ .watch :where(.mast nav a,.hello-copy em,.inline-film,.inline-social,.intro-copy p a,
+               .cue>span:nth-child(2),.series button,.next-title)::before{
+   content:"";position:absolute;pointer-events:none;z-index:-1;
+   inset:.31em -.18em .12em;opacity:0;background:var(--accent);
+   clip-path:polygon(1% 14%,28% 6%,97% 0,100% 7%,99% 91%,53% 87%,0 100%);
+   mask-image:linear-gradient(103deg,#000 44%,transparent 52%);
+   mask-size:240% 100%;mask-position:100% 50%;mask-repeat:no-repeat;
+   transition:opacity .14s ease-out,mask-position 0s .14s
+ }
+ .watch .hello-copy em::before{inset:.045em -.09em .20em -.06em}
+ .watch :is(.inline-film,.inline-social)::before{left:.87em}
+ .watch :is(.mast nav a,.series button)::before{
+   inset-block:calc(50% - .34em) calc(50% - .57em)
+ }
+ /* Selection is static, including on a newly loaded page. Only hover draws the stroke. */
+ .watch .mast nav a[aria-current]::before,.watch .hello-copy em::before{
+   mask-position:0% 50%;opacity:var(--wash);transition:none
+ }
+}
+@media (hover:hover) and (pointer:fine) and (forced-colors:none){
+ /* Keep the wash on each line when a film title wraps beside its still. */
+ .watch .stripcopy>span:last-child{
+   -webkit-box-decoration-break:clone;box-decoration-break:clone;
+   --brush:color-mix(in srgb,var(--accent) calc(var(--wash) * 100%),transparent);
+   background:linear-gradient(-1deg,transparent 9%,var(--brush) 11% 89%,transparent 91%)
+              left calc(50% + .1em)/0 .99em no-repeat;
+   transition:background-size .34s cubic-bezier(.25,.08,.25,1)
+ }
+ .watch .program button:is(:hover,:focus-visible) .stripcopy>span:last-child{background-size:100% .99em}
+ .watch :is(.inline-film,.inline-social,.intro-copy p a,.series button):is(:hover,:focus-visible)::before,
+ .watch .mast nav a:not([aria-current]):hover::before,
+ .watch .cue:is(:hover,:focus-visible)>span:nth-child(2)::before,
+ .watch .teaser:is(:hover,:focus-visible) .next-title::before{
+   opacity:var(--wash);mask-position:0% 50%;
+   transition:opacity .15s ease-out,mask-position .39s cubic-bezier(.25,.08,.25,1)
+ }
+ .watch .mast nav a:not([aria-current]):hover::before{opacity:calc(var(--wash) * .72)}
+ .watch :is(.inline-film,.inline-social,.intro-copy p a):is(:hover,:focus-visible){text-decoration-color:transparent}
+ .watch .series button:not([aria-pressed=true]):is(:hover,:focus-visible),
+ .watch .enhanced .cue:is(:hover,:focus-visible)>span:nth-child(2),
+ .watch .teaser:is(:hover,:focus-visible) .next-title{color:var(--ink)}
+}
+
+/* A single quiet action on the image, with no frame or trail. */
+#media-cursor{display:none}
+@media(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .watch .media-hover,.watch .media-hover *{cursor:none!important}
+ #media-cursor{
+   display:grid;place-items:center;pointer-events:none;position:fixed;top:0;left:0;z-index:100;
+   width:clamp(42px,3.35vw,56px);aspect-ratio:1;border-radius:50%;background:var(--accent);
+   color:var(--contrast);box-shadow:0 2px 10px #100b0226;opacity:0;visibility:hidden
+ }
+ #media-cursor[data-action]{visibility:visible;opacity:1;transition:opacity .12s}
+ #media-cursor svg{width:42%}
+ #media-cursor path{display:none}
+ #media-cursor[data-action="play"] .symbol-play,.paused #media-cursor[data-action="reel"] .symbol-play,
+ body:not(.paused) #media-cursor[data-action="reel"] .symbol-pause,#media-cursor[data-action="zoom"] .symbol-zoom,
+ #media-cursor:is([data-action="next"],[data-action="prev"]) .symbol-next,
+ #media-cursor[data-action="flip"] .symbol-flip{display:block}
+ #media-cursor[data-action="prev"] svg{rotate:180deg}
+ .watch:not(.paused) #media-cursor.rest[data-action="reel"]{opacity:0}
+ .watch .report-image.media-hover .report-play,.watch .stage>button.media-hover span{opacity:0}
+}
+
+/* The same paper, ink and soft highlight as the navigation. */
+body.watch.video main{padding-bottom:0}
+.reporting{
+  --edge:clamp(12px,1.15vw,26px);
+  --row:clamp(72px,11svh,150px);
+  --shelf:clamp(106px,14svh,180px);
+  max-width:2200px;margin:auto
+}
+.formats{
+  display:flex;align-items:center;justify-content:center;gap:clamp(32px,4vw,86px);
+  min-height:var(--row);font-size:clamp(18px,1.38vw,28px);line-height:1.18
+}
+.formats a{display:grid;place-items:center;min-height:44px;text-align:center;color:var(--copy)}
+.formats b{position:relative;isolation:isolate;font-weight:460}
+.formats a[aria-current]{color:var(--accent)}
+.formats a[aria-current] b{font-weight:600}
+.formats a:is(:hover,:focus-visible){color:var(--accent)}
+.formats b::before{
+  content:'';position:absolute;inset:.11em -.28em .005em;z-index:-1;
+  background:var(--accent);opacity:0;
+  clip-path:polygon(0 10%,37% 4%,98% 0,100% 6%,99% 92%,56% 89%,0 100%);
+  mask-image:linear-gradient(103deg,#000 44%,transparent 52%);
+  mask-size:240% 100%;mask-position:100% 50%;mask-repeat:no-repeat
+}
+.formats a[aria-current] b::before{opacity:var(--wash);mask-position:0% 50%}
+@media(hover:hover) and (pointer:fine){
+ .formats a:not([aria-current]):hover b::before{
+   opacity:var(--wash);mask-position:0% 50%;
+   transition:opacity .14s,mask-position .39s cubic-bezier(.25,.08,.25,1)
+ }
+}
+@media(forced-colors:active){
+ .formats a[aria-current],.cue[aria-pressed=true]{text-decoration:underline}
+}
+
+/* Each linked story remains readable and playable without the carousel. */
+.report-set{scroll-margin-top:calc(var(--bar) + var(--row))}
+.cue,.step-report,.watch-report{display:none}
+.report-set:not(.enhanced) .report-view{
+  display:grid;grid-template-columns:39% 1fr;gap:3vw;align-items:center;
+  padding:3vw 0;border-top:1px solid var(--rule)
+}
+.report-image{display:block;position:relative;aspect-ratio:16/9;background:#191918;isolation:isolate}
+.report-image:focus-visible{outline-offset:3px}
+[data-format=social]>.report-window .report-image{aspect-ratio:9/16;max-width:48%;margin:auto}
+.report-info{container-type:inline-size;color:var(--ink);align-self:center;min-width:0}
+.video .report-info .publisher{display:block;color:var(--muted);font:450 clamp(15px,1.12vw,22px)/1.25 var(--book)}
+.video .report-info h2{
+  font:400 clamp(38px,min(13.35cqi,9.05svh),112px)/1.015 var(--title);
+  letter-spacing:-.037em;margin:.32em 0 .25em;text-wrap:balance
+}
+.report-info h2 em{color:var(--accent);display:block;letter-spacing:-.023em}
+.report-info .synopsis{font-size:clamp(17px,1.36vw,28px);line-height:1.4;max-width:43ch;text-wrap:pretty;color:var(--copy)}
+.report-info .report-credit{
+  margin-top:.89em;font-size:clamp(15px,1.13vw,23px);line-height:1.36;color:var(--muted);text-wrap:balance
+}
+.report-links{display:flex;align-items:center;flex-wrap:wrap;gap:.35em 1.5em;margin-top:clamp(20px,3.45svh,48px)}
+.enhanced .watch-report{
+  display:inline-flex;align-items:center;justify-content:center;gap:.58em;border-radius:3em;
+  padding:.9em 1.35em .9em 1.17em;min-height:44px;
+  font:550 clamp(16px,1.16vw,24px)/1 var(--book);
+  background:var(--accent);color:var(--contrast);
+  transition:background .18s,color .18s
+}
+.watch-report svg{width:.9em}
+.watch-report:is(:hover,:focus-visible){background:var(--ink);color:var(--paper)}
+.video .report-links a{
+  color:var(--muted);font-size:clamp(15px,1.08vw,22px);min-height:44px;
+  display:inline-flex;align-items:center;gap:.4em
+}
+.source-link svg{width:.88em}
+.video .report-links a:is(:hover,:focus-visible){color:var(--accent);text-decoration:underline;text-underline-offset:.23em}
+
+/* A single stage holds both formats. The central image always retains the
+   original frame. Only the two inactive neighbours are cropped. */
+.report-set.enhanced{
+  --room:calc(100svh - var(--bar) - var(--row) - 1px);
+  --height:min(35vw, max(300px, var(--room) - var(--shelf) - 4svh),840px);
+  --portrait:calc(var(--height) * .5625);
+  --landscape:min(100%,var(--height) * 16 / 9);
+  --arrow:clamp(42px,3.35vw,66px);
+  --glide:.42s cubic-bezier(.22,.72,.2,1);
+  --stage-width:min(100%,var(--height) * 1.82);
+  --wing:calc(50% - var(--portrait) / 2 - var(--edge));
+}
+.enhanced .monitor{
+  display:grid;grid-template-columns:minmax(0,39fr) minmax(0,58fr);column-gap:3%;
+  align-items:center;align-content:center;isolation:isolate;min-height:var(--room);
+  padding:1.5svh 0 2.5svh
+}
+.enhanced .report-view{display:contents}
+.enhanced .report-info{grid-area:1/1/3/2}
+.enhanced .report-view:not([data-place=center]) .report-info{display:none}
+.enhanced .report-window,.step-report{grid-area:1/2;align-self:center}
+.enhanced .report-window{
+  height:var(--height);overflow:clip;pointer-events:none;position:relative;
+  width:var(--stage-width);justify-self:center;
+  touch-action:pan-y pinch-zoom
+}
+.enhanced .report-window .report-image{
+  width:var(--portrait);height:100%;max-width:none;margin:0;aspect-ratio:auto;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);overflow:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform var(--glide),opacity .3s,width var(--glide),height var(--glide),
+    left var(--glide),top var(--glide),visibility 0s .42s
+}
+.enhanced [data-place=center] .report-window{z-index:2}
+.enhanced [data-place=center] .report-image{
+  pointer-events:auto;opacity:1;visibility:visible;transition-delay:0s
+}
+.enhanced [data-place=center][data-format=digital] .report-image{
+  width:var(--landscape);height:auto;aspect-ratio:16/9
+}
+.enhanced .report-image:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+.enhanced [data-place=before] .report-image,.enhanced [data-place=after] .report-image{
+  width:var(--wing);height:83%;left:calc(var(--wing) / 2);
+  visibility:visible;transition-delay:0s;opacity:.46
+}
+.enhanced [data-place=after] .report-image{left:calc(100% - var(--wing) / 2)}
+.enhanced [data-place=before] .report-window{mask-image:linear-gradient(90deg,#0004,#000 31%)}
+.enhanced [data-place=after] .report-window{mask-image:linear-gradient(270deg,#0004,#000 31%)}
+.monitor[data-wide] [data-place=before] .report-image,
+.monitor[data-wide] [data-place=after] .report-image{opacity:0;visibility:hidden}
+.enhanced .report-view[data-place=left] .report-image{left:-30%}
+.enhanced .report-view[data-place=right] .report-image{left:130%}
+.report-play,.step-report span{
+  display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
+  background:#14151285;color:white;backdrop-filter:blur(8px);border:1px solid #fff7;
+  transition:opacity .2s,background-color .2s,transform .25s,color .2s
+}
+.report-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(52px,4.35vw,78px);pointer-events:none}
+.report-play svg{width:38%;margin-left:3%}
+[data-format=social] .report-play{top:auto;left:7%;bottom:4%;transform:none;width:clamp(44px,3.4vw,66px)}
+[inert] .report-play,.moving.ready+.report-play{opacity:0}
+.enhanced .step-report{
+  display:grid;place-items:center;z-index:3;
+  --outer:calc((100% - var(--stage-width)) / 2);
+  --side:calc((var(--stage-width) - var(--portrait)) / 2 - var(--edge));
+  --indent:min(calc((var(--side) - var(--arrow)) / 2),calc(var(--stage-width) * .1 - var(--arrow) / 2));
+  width:var(--side);height:calc(var(--height) * .83);min-width:44px;
+  margin-inline:var(--outer);
+  touch-action:pan-y pinch-zoom
+}
+.step-report.previous{justify-self:start;justify-items:start;padding-left:var(--indent)}
+.step-report.following{justify-self:end;justify-items:end;padding-right:var(--indent)}
+.step-report span{width:var(--arrow);border-color:transparent}
+.step-report svg{width:52%}
+.monitor[data-wide] .step-report{height:var(--arrow);width:var(--arrow);padding:0;margin-inline:calc(var(--outer) + var(--indent))}
+.step-report:is(:hover,:focus-visible) span,.report-image:is(:hover,:focus-visible) .report-play{
+  background:var(--accent);color:var(--contrast)
+}
+.monitor:has(.previous:hover) [data-place=before] .report-image,
+.monitor:has(.following:hover) [data-place=after] .report-image{opacity:.72}
+@media(prefers-reduced-motion:no-preference){
+ .step-report:is(:hover,:focus-visible) span{transform:scale(1.08)}
+ [data-place=center] .report-info{animation:report-in .33s ease-out both}
+ @keyframes report-in{from{opacity:0;translate:0 7px}}
+}
+.report-window .moving{container-type:inline-size}
+.report-window .moving .cover-img{opacity:1}
+.report-window .moving .mount{transition:none}
+.report-window .moving.ready .mount{transition:opacity .13s ease}
+.monitor[data-wide] .report-image .moving{background:transparent}
+#checkpoint{scroll-margin-top:100svh}
+.monitor{scroll-margin-top:var(--row)}
+@container (width < 375px){
+ [data-format=social] .moving .mount iframe{transform-origin:top left;width:200%;height:200%;transform:scale(.5)}
+}
+/* The scrollable titles live only under the projection. Their centres
+   follow the three frames. The slim track is also a draggable control. */
+.report-rail{grid-area:2/2;width:var(--stage-width);justify-self:center;min-width:0}
+.enhanced .lineup{
+  display:flex;width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:auto
+}
+.lineup::-webkit-scrollbar{display:none}
+.enhanced .lineup.dragging{scroll-snap-type:none}
+.enhanced .lineup.dragging,.enhanced .lineup.dragging .cue{cursor:grabbing}
+.enhanced .lineup .cue{user-select:none}
+.enhanced .report{flex:0 0 calc(100% / 3);min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+.enhanced .cue{
+  display:block;width:100%;height:100%;padding:1.05em .64em .12em;
+  min-height:3.8em;line-height:1.22;text-align:center;
+  font-size:clamp(16px,1.18vw,24px);text-wrap:balance;overflow-wrap:anywhere;
+  color:var(--muted);transition:color .2s ease-out
+}
+.enhanced .cue:is([aria-pressed=true],.aligned){font-weight:600;color:var(--accent)}
+.cue span{
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(-1deg,transparent 9%,color-mix(in srgb,var(--accent) calc(var(--wash) * 100%),transparent) 10% 90%,transparent 91%) left 56%/0 1em no-repeat;
+  transition:background-size .32s ease-out
+}
+.enhanced .cue:is(:hover,:focus-visible) span{color:var(--ink);background-size:100% 1em}
+.report-set.enhanced .cue:focus-visible{outline-offset:-3px}
+.monitor[data-hint=before]:not([data-wide]) [data-place=before] .report-image,
+.monitor[data-hint=after]:not([data-wide]) [data-place=after] .report-image{opacity:.8}
+.report-rail input{
+  appearance:none;display:block;margin:0 auto;width:88%;height:35px;padding:0;border:0;
+  background:linear-gradient(var(--rule),var(--rule)) center/100% 2px no-repeat;
+  cursor:ew-resize;accent-color:var(--accent);touch-action:pan-y
+}
+.report-rail input::-webkit-slider-thumb{
+  appearance:none;width:var(--part);height:24px;
+  background:linear-gradient(var(--accent),var(--accent)) center/100% 3px no-repeat
+}
+.report-rail input::-moz-range-thumb{
+  border:0;width:var(--part);height:24px;
+  background:linear-gradient(var(--accent),var(--accent)) center/100% 3px no-repeat
+}
+.report-rail input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(forced-colors:active){.report-rail input{appearance:auto}}
+@media(max-width:1200px){
+ .enhanced .cue{font-size:clamp(15px,1.37vw,17px)}
+ .report-links{gap:1em}
+ .video .report-info h2{font-size:min(13cqi,8.3svh)}
+}
+@media(max-width:1100px) and (min-aspect-ratio:6/5){
+ .enhanced .report-info .synopsis{font-size:16px}
+ .report-links{margin-top:16px}
+ .report-set.enhanced{--height:min(36vw,max(250px,var(--room) - var(--shelf)))}
+}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ .reporting{--row:clamp(65px,8svh,100px);--edge:clamp(9px,1.85vw,17px)}
+ .report-set.enhanced{--stage-width:100%;--height:min(41svh,73vw,650px);--arrow:clamp(40px,5.2vw,54px)}
+ .enhanced .monitor{
+   grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+   min-height:0;padding:0 0 clamp(24px,3.6svh,45px)
+ }
+ .enhanced .report-info{grid-area:3/1;min-width:0;width:min(100%,740px);justify-self:center;padding-top:clamp(16px,2.7svh,34px)}
+ .enhanced .report-window,.enhanced .step-report{grid-area:1/1}
+ .enhanced .report-rail{grid-area:2/1}
+ .report-rail input{width:94%}
+ .enhanced .report-window{width:100%}
+ .enhanced .report-info h2{font-size:clamp(39px,8vw,68px);margin:.25em 0 .23em}
+ .report-info h2 em{display:inline}
+ .report-info .synopsis{max-width:57ch;font-size:clamp(17px,2.36vw,24px)}
+ .report-info .report-credit{font-size:clamp(15px,2vw,20px);margin-top:.6em}
+ .report-links{margin-top:clamp(16px,2svh,24px)}
+ .enhanced .cue{font-size:clamp(16px,2vw,20px)}
+ .report-set:not(.enhanced) .report-view{grid-template-columns:1fr}
+ .report-set:not(.enhanced) .report-window{grid-row:1}
+}
+@media(max-width:620px){
+ .reporting{--row:clamp(66px,8.65svh,85px)}
+ .formats{font-size:clamp(15px,4.2vw,19px);gap:2vw;justify-content:space-between}
+ .formats a{width:32%;text-wrap:balance}
+ .formats b{max-width:5.8em}
+ .formats b::before{inset:-.02em -.2em .02em;clip-path:polygon(0 4%,99% 0,100% 96%,1% 100%)}
+ .report-set.enhanced{--height:min(35svh,77vw);--arrow:39px}
+ .enhanced .report-info h2{font-size:clamp(34px,9.35vw,52px);line-height:1.04;margin:.23em 0}
+ .enhanced .report-info{padding-top:9px}
+ .enhanced .monitor{padding-bottom:23px}
+ .enhanced .cue{padding:.8em .3em .1em;font-size:clamp(14px,3.8vw,17px)}
+ .report-rail input{height:32px;width:100%}
+ .monitor[data-wide] .report-window{width:min(100vw,var(--height) * 16 / 9)}
+ .monitor[data-wide] .step-report{--indent:calc(10% - var(--arrow) / 2)}
+ .enhanced .cue{min-height:4.65em}
+ .report-links{gap:20px}
+ .report-links .watch-report{font-size:16px}
+ .video .report-info .publisher{font-size:14px}
+}
+@media(max-width:359px){
+ .formats{font-size:14px}
+ .report-links{gap:13px}
+ .report-info .synopsis{font-size:16px}
+ .video .report-links a{font-size:14px}
+ .enhanced .cue{font-size:13px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .reporting{--row:56px;--shelf:82px;--edge:8px}
+ .formats{font-size:16px}
+ .report-set.enhanced{--height:clamp(205px,52svh,31vw)}
+ .enhanced .monitor{grid-template-columns:42% 55%;grid-template-rows:auto auto;gap:0 3%;padding:6px 0 16px}
+ .enhanced .report-window,.enhanced .step-report{grid-area:1/2}
+ .enhanced .report-rail{grid-area:2/2}
+ .enhanced .cue{font-size:14px;padding:.55em .25em 0;min-height:44px}
+ .enhanced .report-info{grid-area:1/1/3/2}
+ .enhanced .report-info h2{font-size:clamp(30px,9svh,46px);margin:7px 0}
+ .report-info h2 em{display:inline}
+ .video .report-info .publisher,.video .report-info .report-credit,.video .report-info .synopsis{font-size:14px}
+ .report-links{gap:10px;margin-top:8px}
+ .video .report-links a,.report-links .watch-report{font-size:14px}
 }
 </style>
-<script defer src="site-d9e4274f.js"></script><script defer src="social-player-ccb46543.js"></script><script defer src="editorial-86ac4c91.js"></script><script defer src="finder-8db6be8c.js"></script></head>
+<script defer src="site-02a75d77.js"></script><script defer src="social-player-ccb46543.js"></script><script defer src="reporting-e56019cb.js"></script><script defer src="pointer-6f69b95b.js"></script></head>
 <body id="top" class="watch video"><a class="skip" href="#content">Skip to content</a>
-    <header class="mast"><a class="brand" aria-label="River Zhang home · Video journalist, producer and editor" href="index.html"><strong class="wordmark"><span class="sr">River Zhang</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 102" fill="currentColor" aria-hidden="true" focusable="false">
-  <g class="river" transform="rotate(-2 97 55)">
-    <path d="M8 34C-5 23 44 6 71 9C103 12 80 37 40 48C48 52 61 70 82 78C90 81 104 83 110 81C109 86 94 87 83 85C61 81 44 59 33 54C30 53 27 52 28 49C29 46 31 45 37 43C72 32 95 12 63 15C42 17 13 27 9 32L16 32C16 34 11 37 8 34Z"/>
-    <path d="M42 19C48 15 50 20 47 25C33 46 24 61 17 76C14 81 8 78 11 72C18 55 32 32 42 19Z"/>
-    <path d="M75 39C79 35 84 39 81 44C75 52 69 62 71 64C74 66 85 56 94 46L95 49C87 59 75 74 67 70C58 66 70 45 75 39Z"/>
-    <path class="ink-dot" d="M95 19C100 18 101 23 94 28C88 32 86 24 95 19Z"/>
-    <path d="M93 40C98 35 102 40 99 46C96 54 94 63 95 64C104 57 114 39 117 37C122 34 121 41 123 44C125 46 129 46 135 43L134 47C129 50 120 52 117 46C112 52 101 72 92 72C83 73 91 45 93 40Z"/>
-    <path fill-rule="evenodd" d="M128 58C124 73 150 57 165 42L166 46C150 64 132 76 123 69C113 61 127 37 142 37C156 37 141 56 128 58ZM130 53C137 50 144 39 138 43C135 44 132 48 130 53Z"/>
-    <path d="M163 37C166 33 170 36 169 40L165 51C170 45 182 32 188 36C191 38 188 43 186 46C183 49 181 48 182 44C183 40 170 50 160 67C157 72 151 69 153 64Z"/>
-  </g>
-  <g class="zhang" transform="translate(17 0) rotate(-2 302 51)">
-    <path d="M203 18C213 14 245 10 267 11C277 11 275 16 271 19C254 30 220 55 208 66C232 60 251 60 266 63C269 64 269 67 265 67C236 65 209 71 196 75C189 77 186 72 192 67C213 47 240 29 255 19C233 21 220 22 205 26C197 28 194 22 203 18Z"/>
-    <path class="ink-cross" d="M208 42C216 40 240 38 250 39C255 40 252 42 249 43L208 48C202 49 201 44 208 42Z"/>
-    <path fill-rule="evenodd" d="M264 48C269 36 289 3 298 6C310 10 290 34 270 48L265 59C276 47 292 34 294 44C295 49 286 63 288 65C291 67 304 54 308 50L307 55C299 65 286 77 281 69C278 65 283 54 286 49C278 53 268 65 262 71C257 77 252 73 254 68ZM275 39C290 26 300 10 295 13C288 18 281 29 275 39Z"/>
-    <path fill-rule="evenodd" d="M334 44C338 41 341 43 340 46C338 50 330 63 333 65C336 67 348 54 354 49L353 54C344 65 331 77 326 69C325 67 325 63 326 60C316 71 298 79 300 65C302 50 326 31 334 44ZM331 47C322 43 304 63 308 66C311 68 325 55 331 47Z"/>
-    <path d="M354 41C358 37 362 40 360 45L354 57C361 50 374 37 381 41C387 44 372 64 376 65C380 66 391 54 395 51L394 56C387 65 374 77 369 69C366 65 372 53 374 48C367 51 353 66 349 71C345 75 340 72 342 67Z"/>
-    <path fill-rule="evenodd" d="M413 45C417 40 423 41 420 47C416 60 410 80 397 91C381 105 355 100 359 89C362 82 384 77 402 69L406 59C394 72 381 76 384 63C387 51 406 34 413 45ZM411 48C405 44 389 61 391 64C393 66 407 54 411 48ZM399 75C380 82 365 86 365 90C365 96 387 95 399 75Z"/>
-  </g>
-</svg></strong><span class="occupation">Video journalist, <span>producer &amp; editor</span></span></a>
+    <header class="mast"><a class="brand" aria-label="River Zhang home · Video journalist, producer and editor" href="index.html"><strong class="wordmark"><span class="lettering">River Zhang</span><span class="ink-dot" aria-hidden="true"></span></strong></a>
     <button class="toggle" aria-controls="menu" aria-expanded="false">Menu <span></span></button>
     <nav id="menu" aria-label="Main"><a href="highlights.html">Highlights</a><a href="documentary.html">Documentary</a><a href="video.html" aria-current="page">Video Journalism</a><a href="photography.html">Photography</a><a href="about.html">About</a></nav><div class="contact-icons">
-    <a class="network-link" href="https://www.linkedin.com/in/zhihui-river-zhang/" target="_blank" rel="noopener noreferrer" aria-label="River Zhang on LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M20.45 1H3.55A2.55 2.55 0 0 0 1 3.55v16.9A2.55 2.55 0 0 0 3.55 23h16.9A2.55 2.55 0 0 0 23 20.45V3.55A2.55 2.55 0 0 0 20.45 1ZM7.7 19.5H4.4V9.1h3.3ZM6.05 7.65a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8ZM19.6 19.5h-3.25v-5.12c0-1.23-.02-2.8-1.71-2.8-1.72 0-1.98 1.33-1.98 2.71v5.21H9.41V9.1h3.12v1.43h.04c.43-.82 1.5-1.7 3.09-1.7 3.3 0 3.94 2.18 3.94 5.01Z"/></svg></a></div></header><main id="content"><div class="reporting">
+    <a class="network-link" href="https://www.linkedin.com/in/zhihui-river-zhang/" target="_blank" rel="noopener noreferrer" aria-label="River Zhang on LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M20.45 1H3.55A2.55 2.55 0 0 0 1 3.55v16.9A2.55 2.55 0 0 0 3.55 23h16.9A2.55 2.55 0 0 0 23 20.45V3.55A2.55 2.55 0 0 0 20.45 1ZM7.7 19.5H4.4V9.1h3.3ZM6.05 7.65a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8ZM19.6 19.5h-3.25v-5.12c0-1.23-.02-2.8-1.71-2.8-1.72 0-1.98 1.33-1.98 2.71v5.21H9.41V9.1h3.12v1.43h.04c.43-.82 1.5-1.7 3.09-1.7 3.3 0 3.94 2.18 3.94 5.01Z"/></svg></a><button type="button" class="appearance" aria-label="Switch to nighttime" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 13.2A9.6 9.6 0 0 1 10.8 2.5a9.6 9.6 0 1 0 10.7 10.7Z"/></svg></button></div></header><main id="content"><div class="reporting">
       <h1 class="sr">Video journalism</h1>
-      <nav class="formats" aria-label="Reporting collections"><a href="#assignment"><span>01</span> <b>Field reporting</b></a><a href="#producing"><span>02</span> <b>Producing &amp; editing</b></a><a href="#on-camera"><span>03</span> <b>Reporter on camera</b></a></nav>
+      <nav class="formats" aria-label="Reporting collections"><a href="#assignment" aria-controls="assignment"><b>Field reporting</b></a><a href="#producing" aria-controls="producing"><b>Producing &amp; editing</b></a><a href="#on-camera" aria-controls="on-camera"><b>Reporter on camera</b></a></nav>
       <section class="report-set" id="assignment" aria-label="Field reporting">
-          <div class="monitor"></div><div class="lineup"><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-PKRexEXOWDg" aria-expanded="false">
-                <span class="ordinal">01</span><span>Inside the hearing room</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+          <div class="monitor">
+            <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
+            <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+          </div>
+          <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="social">
+              <button class="cue" aria-controls="view-PKRexEXOWDg" aria-pressed="false">
+                <span>Inside the hearing room</span>
               </button>
               <div class="report-view" id="view-PKRexEXOWDg" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DgaL0Y3SwoA/" data-media="PKRexEXOWDg" data-category="Social" data-title="AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7714403166921559310" aria-label="Play AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill" aria-describedby="credit-PKRexEXOWDg"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-PKRexEXOWDg.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill</h2><p class="report-credit" id="credit-PKRexEXOWDg">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DgaL0Y3SwoA/" target="_blank" rel="noopener noreferrer" aria-label="Watch AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Inside the <em>hearing room</em></h2>
+                  <p class="synopsis">The scene on Capitol Hill as Nvidia CEO Jensen Huang testifies before the Senate.</p>
+                  <p class="report-credit" id="credit-PKRexEXOWDg">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Inside the hearing room"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DgaL0Y3SwoA/" target="_blank" rel="noopener noreferrer" aria-label="Watch AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DgaL0Y3SwoA/" data-media="PKRexEXOWDg" data-category="Social" data-title="AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7714403166921559310" aria-label="Play AP video journalist describes the scene as Jensen Huang testifies on Capitol Hill" aria-haspopup="dialog" aria-describedby="credit-PKRexEXOWDg"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-PKRexEXOWDg.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="digital">
-              <button class="cue" aria-controls="view-pd9E6zNOg84" aria-expanded="false">
-                <span class="ordinal">02</span><span>Washington shooting dispatch</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-pd9E6zNOg84" aria-pressed="false">
+                <span>Washington shooting dispatch</span>
               </button>
               <div class="report-view" id="view-pd9E6zNOg84" data-format="digital">
-                <a class="report-image" href="https://www.youtube.com/watch?v=pd9E6zNOg84" data-media="pd9E6zNOg84" data-category="Digital" data-title="Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" aria-label="Play Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC" aria-describedby="credit-pd9E6zNOg84"><div class="moving"><img class="cover-img" loading="lazy" src="ap-pd9E6zNOg84.webp" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC</h2><p class="report-credit" id="credit-pd9E6zNOg84">Producer, videographer, editor &amp; on-camera host</p></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Shooting in <em>Washington</em></h2>
+                  <p class="synopsis">A witness describes the “horrific” scene in Washington, D.C.</p>
+                  <p class="report-credit" id="credit-pd9E6zNOg84">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Washington shooting dispatch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=pd9E6zNOg84" target="_blank" rel="noopener noreferrer" aria-label="Watch Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=pd9E6zNOg84" data-media="pd9E6zNOg84" data-category="Digital" data-title="Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" aria-label="Play Witness recalls the &#x27;horrific&#x27; shooting in Washington, DC" aria-haspopup="dialog" aria-describedby="credit-pd9E6zNOg84"><div class="moving"><img class="cover-img" loading="lazy" src="ap-pd9E6zNOg84.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social" id="checkpoint">
-              <button class="cue" aria-controls="view-q0wT-Wp7oU8" aria-expanded="false">
-                <span class="ordinal">03</span><span>DC residents on police checkpoints</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-q0wT-Wp7oU8" aria-pressed="false">
+                <span>DC residents on police checkpoints</span>
               </button>
               <div class="report-view" id="view-q0wT-Wp7oU8" data-format="social">
-                <a class="report-image" href="https://www.tiktok.com/@apnews/video/7538833388048829710" data-media="q0wT-Wp7oU8" data-category="Social" data-title="DC residents react to police presence and checkpoint near their homes" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7538833388048829710" aria-label="Play DC residents react to police presence and checkpoint near their homes" aria-describedby="credit-q0wT-Wp7oU8"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-q0wT-Wp7oU8.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>DC residents react to police presence and checkpoint near their homes</h2><p class="report-credit" id="credit-q0wT-Wp7oU8">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.tiktok.com/@apnews/video/7538833388048829710" target="_blank" rel="noopener noreferrer" aria-label="Watch DC residents react to police presence and checkpoint near their homes on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>At the <em>checkpoint</em></h2>
+                  <p class="synopsis">D.C. residents describe what it’s like to have police checkpoints near their homes.</p>
+                  <p class="report-credit" id="credit-q0wT-Wp7oU8">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, DC residents on police checkpoints"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.tiktok.com/@apnews/video/7538833388048829710" target="_blank" rel="noopener noreferrer" aria-label="Watch DC residents react to police presence and checkpoint near their homes on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.tiktok.com/@apnews/video/7538833388048829710" data-media="q0wT-Wp7oU8" data-category="Social" data-title="DC residents react to police presence and checkpoint near their homes" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7538833388048829710" aria-label="Play DC residents react to police presence and checkpoint near their homes" aria-haspopup="dialog" aria-describedby="credit-q0wT-Wp7oU8"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-q0wT-Wp7oU8.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-UVfp4xi6evE" aria-expanded="false">
-                <span class="ordinal">04</span><span>The Walk for Peace</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-UVfp4xi6evE" aria-pressed="false">
+                <span>The Walk for Peace</span>
               </button>
               <div class="report-view" id="view-UVfp4xi6evE" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DUmJcUQipEQ/" data-media="UVfp4xi6evE" data-category="Social" data-title="The 15-week Walk for Peace" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7605384467095588109" aria-label="Play The 15-week Walk for Peace" aria-describedby="credit-UVfp4xi6evE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-UVfp4xi6evE.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>The 15-week Walk for Peace</h2><p class="report-credit" id="credit-UVfp4xi6evE">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DUmJcUQipEQ/" target="_blank" rel="noopener noreferrer" aria-label="Watch The 15-week Walk for Peace on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>The Walk <em>for Peace</em></h2>
+                  <p class="synopsis">Buddhist monks spend 15 weeks walking to Washington, D.C.</p>
+                  <p class="report-credit" id="credit-UVfp4xi6evE">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, The Walk for Peace"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DUmJcUQipEQ/" target="_blank" rel="noopener noreferrer" aria-label="Watch The 15-week Walk for Peace on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DUmJcUQipEQ/" data-media="UVfp4xi6evE" data-category="Social" data-title="The 15-week Walk for Peace" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7605384467095588109" aria-label="Play The 15-week Walk for Peace" aria-haspopup="dialog" aria-describedby="credit-UVfp4xi6evE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-UVfp4xi6evE.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view--65u1bKDI4U" aria-expanded="false">
-                <span class="ordinal">05</span><span>Jensen Huang’s Senate hearing</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view--65u1bKDI4U" aria-pressed="false">
+                <span>Jensen Huang’s Senate hearing</span>
               </button>
               <div class="report-view" id="view--65u1bKDI4U" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DgghTIFBeq9/" data-media="-65u1bKDI4U" data-category="Social" data-title="What we learned from Jensen Huang’s Senate hearing" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7715254024580189453" aria-label="Play What we learned from Jensen Huang’s Senate hearing" aria-describedby="credit--65u1bKDI4U"><div class="moving"><img class="cover-img" loading="lazy" src="portrait--65u1bKDI4U.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>What we learned from Jensen Huang’s Senate hearing</h2><p class="report-credit" id="credit--65u1bKDI4U">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DgghTIFBeq9/" target="_blank" rel="noopener noreferrer" aria-label="Watch What we learned from Jensen Huang’s Senate hearing on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Jensen Huang <em>in the Senate</em></h2>
+                  <p class="synopsis">What we learned from the Nvidia CEO’s testimony on Capitol Hill.</p>
+                  <p class="report-credit" id="credit--65u1bKDI4U">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Jensen Huang’s Senate hearing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DgghTIFBeq9/" target="_blank" rel="noopener noreferrer" aria-label="Watch What we learned from Jensen Huang’s Senate hearing on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DgghTIFBeq9/" data-media="-65u1bKDI4U" data-category="Social" data-title="What we learned from Jensen Huang’s Senate hearing" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7715254024580189453" aria-label="Play What we learned from Jensen Huang’s Senate hearing" aria-haspopup="dialog" aria-describedby="credit--65u1bKDI4U"><div class="moving"><img class="cover-img" loading="lazy" src="portrait--65u1bKDI4U.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-_wLqtl2X_xc" aria-expanded="false">
-                <span class="ordinal">06</span><span>Leaving the State Department</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-_wLqtl2X_xc" aria-pressed="false">
+                <span>Leaving the State Department</span>
               </button>
               <div class="report-view" id="view-_wLqtl2X_xc" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DMGPb02OJcc/" data-media="_wLqtl2X_xc" data-category="Social" data-title="Fired State Department workers leave for last time" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7527064505491164429" aria-label="Play Fired State Department workers leave for last time" aria-describedby="credit-_wLqtl2X_xc"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-_wLqtl2X_xc.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Fired State Department workers leave for last time</h2><p class="report-credit" id="credit-_wLqtl2X_xc">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DMGPb02OJcc/" target="_blank" rel="noopener noreferrer" aria-label="Watch Fired State Department workers leave for last time on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Leaving the <em>State Department</em></h2>
+                  <p class="synopsis">Fired State Department employees walk out of the building for the last time.</p>
+                  <p class="report-credit" id="credit-_wLqtl2X_xc">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Leaving the State Department"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DMGPb02OJcc/" target="_blank" rel="noopener noreferrer" aria-label="Watch Fired State Department workers leave for last time on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DMGPb02OJcc/" data-media="_wLqtl2X_xc" data-category="Social" data-title="Fired State Department workers leave for last time" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7527064505491164429" aria-label="Play Fired State Department workers leave for last time" aria-haspopup="dialog" aria-describedby="credit-_wLqtl2X_xc"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-_wLqtl2X_xc.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-RfLblVKLPm4" aria-expanded="false">
-                <span class="ordinal">07</span><span>Epstein survivors at the Capitol</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-RfLblVKLPm4" aria-pressed="false">
+                <span>Epstein survivors at the Capitol</span>
               </button>
               <div class="report-view" id="view-RfLblVKLPm4" data-format="social">
-                <a class="report-image" href="https://www.tiktok.com/@apnews/video/7545944390095654157" data-media="RfLblVKLPm4" data-category="Social" data-title="Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7545944390095654157" aria-label="Play Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol" aria-describedby="credit-RfLblVKLPm4"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-RfLblVKLPm4.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol</h2><p class="report-credit" id="credit-RfLblVKLPm4">Producer, videographer, editor &amp; on-camera host</p><div class="report-links"><a class="reel-link" href="https://www.tiktok.com/@apnews/video/7545944390095654157" target="_blank" rel="noopener noreferrer" aria-label="Watch Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Survivors at <em>the Capitol</em></h2>
+                  <p class="synopsis">Survivors of Jeffrey Epstein’s abuse rally outside the U.S. Capitol.</p>
+                  <p class="report-credit" id="credit-RfLblVKLPm4">Producer, videographer, editor &amp; on-camera host</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Epstein survivors at the Capitol"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.tiktok.com/@apnews/video/7545944390095654157" target="_blank" rel="noopener noreferrer" aria-label="Watch Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.tiktok.com/@apnews/video/7545944390095654157" data-media="RfLblVKLPm4" data-category="Social" data-title="Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol" data-role="Producer, videographer, editor &amp; on-camera host" data-key="" data-tiktok="7545944390095654157" aria-label="Play Survivors of sex trafficker Jeffrey Epstein rally in front of the Capitol" aria-haspopup="dialog" aria-describedby="credit-RfLblVKLPm4"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-RfLblVKLPm4.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
-            </article></div></section><section class="report-set" id="producing" aria-label="Producing &amp; editing">
-          <div class="monitor"></div><div class="lineup"><article class="report" data-format="digital">
-              <button class="cue" aria-controls="view-5bRi88twlh8" aria-expanded="false">
-                <span class="ordinal">01</span><span>Inside the Rose Garden Club</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+            </article></div>
+          <p class="sr" role="status" aria-atomic="true"></p>
+        </section><section class="report-set" id="producing" aria-label="Producing &amp; editing">
+          <div class="monitor">
+            <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
+            <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+          </div>
+          <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="digital">
+              <button class="cue" aria-controls="view-5bRi88twlh8" aria-pressed="false">
+                <span>Inside the Rose Garden Club</span>
               </button>
               <div class="report-view" id="view-5bRi88twlh8" data-format="digital">
-                <a class="report-image" href="https://www.youtube.com/watch?v=5bRi88twlh8" data-media="5bRi88twlh8" data-category="Digital" data-title="Inside Trump’s Rose Garden Club" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play Inside Trump’s Rose Garden Club" aria-describedby="credit-5bRi88twlh8"><div class="moving"><img class="cover-img" loading="lazy" src="ap-5bRi88twlh8.webp" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Inside Trump’s Rose Garden Club</h2><p class="report-credit" id="credit-5bRi88twlh8">Producer, video journalist &amp; editor</p></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>The Rose <em>Garden Club</em></h2>
+                  <p class="synopsis">A look inside President Trump’s transformation of the White House Rose Garden.</p>
+                  <p class="report-credit" id="credit-5bRi88twlh8">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Inside the Rose Garden Club"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=5bRi88twlh8" target="_blank" rel="noopener noreferrer" aria-label="Watch Inside Trump’s Rose Garden Club on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=5bRi88twlh8" data-media="5bRi88twlh8" data-category="Digital" data-title="Inside Trump’s Rose Garden Club" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play Inside Trump’s Rose Garden Club" aria-haspopup="dialog" aria-describedby="credit-5bRi88twlh8"><div class="moving"><img class="cover-img" loading="lazy" src="ap-5bRi88twlh8.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-Q4A3-Iz2mig" aria-expanded="false">
-                <span class="ordinal">02</span><span>Mamdani’s prospects as mayor</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-Q4A3-Iz2mig" aria-pressed="false">
+                <span>Mamdani’s prospects as mayor</span>
               </button>
               <div class="report-view" id="view-Q4A3-Iz2mig" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DRVbW9rlPV_/" data-media="Q4A3-Iz2mig" data-category="Social" data-title="Trump says Mamdani will “do a very good job” as NYC mayor" data-role="Producer &amp; editor" data-key="" data-tiktok="7575304878684228919" aria-label="Play Trump says Mamdani will “do a very good job” as NYC mayor" aria-describedby="credit-Q4A3-Iz2mig"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-Q4A3-Iz2mig.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Trump says Mamdani will “do a very good job” as NYC mayor</h2><p class="report-credit" id="credit-Q4A3-Iz2mig">Producer &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DRVbW9rlPV_/" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump says Mamdani will “do a very good job” as NYC mayor on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Mamdani <em>as mayor</em></h2>
+                  <p class="synopsis">Trump says Zohran Mamdani will do “a very good job” as mayor of New York City.</p>
+                  <p class="report-credit" id="credit-Q4A3-Iz2mig">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Mamdani’s prospects as mayor"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DRVbW9rlPV_/" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump says Mamdani will “do a very good job” as NYC mayor on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DRVbW9rlPV_/" data-media="Q4A3-Iz2mig" data-category="Social" data-title="Trump says Mamdani will “do a very good job” as NYC mayor" data-role="Producer &amp; editor" data-key="" data-tiktok="7575304878684228919" aria-label="Play Trump says Mamdani will “do a very good job” as NYC mayor" aria-haspopup="dialog" aria-describedby="credit-Q4A3-Iz2mig"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-Q4A3-Iz2mig.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="digital">
-              <button class="cue" aria-controls="view-00ZOWUefwk8" aria-expanded="false">
-                <span class="ordinal">03</span><span>Fact-checking claims about autism</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-00ZOWUefwk8" aria-pressed="false">
+                <span>Fact-checking claims about autism</span>
               </button>
               <div class="report-view" id="view-00ZOWUefwk8" data-format="digital">
-                <a class="report-image" href="https://www.youtube.com/watch?v=00ZOWUefwk8" data-media="00ZOWUefwk8" data-category="Digital" data-title="Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines" data-role="Producer &amp; editor" data-key="" aria-label="Play Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines" aria-describedby="credit-00ZOWUefwk8"><div class="moving"><img class="cover-img" loading="lazy" src="ap-00ZOWUefwk8.webp" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines</h2><p class="report-credit" id="credit-00ZOWUefwk8">Producer &amp; editor</p></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Fact-checking <em>autism claims</em></h2>
+                  <p class="synopsis">An autism foundation co-founder examines Trump’s claims about Tylenol and vaccines.</p>
+                  <p class="report-credit" id="credit-00ZOWUefwk8">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Fact-checking claims about autism"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=00ZOWUefwk8" target="_blank" rel="noopener noreferrer" aria-label="Watch Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=00ZOWUefwk8" data-media="00ZOWUefwk8" data-category="Digital" data-title="Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines" data-role="Producer &amp; editor" data-key="" aria-label="Play Autism foundation co-founder fact-checks Trump’s claims about Tylenol and vaccines" aria-haspopup="dialog" aria-describedby="credit-00ZOWUefwk8"><div class="moving"><img class="cover-img" loading="lazy" src="ap-00ZOWUefwk8.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-D_L7mzbNl7I" aria-expanded="false">
-                <span class="ordinal">04</span><span>At the table with tech CEOs</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-D_L7mzbNl7I" aria-pressed="false">
+                <span>At the table with tech CEOs</span>
               </button>
               <div class="report-view" id="view-D_L7mzbNl7I" data-format="social">
-                <a class="report-image" href="https://www.tiktok.com/@apnews/video/7546646252935548174" data-media="D_L7mzbNl7I" data-category="Social" data-title="Trump presses tech CEOs on investments in the U.S." data-role="Producer &amp; editor" data-key="" data-tiktok="7546646252935548174" aria-label="Play Trump presses tech CEOs on investments in the U.S." aria-describedby="credit-D_L7mzbNl7I"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-D_L7mzbNl7I.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Trump presses tech CEOs on investments in the U.S.</h2><p class="report-credit" id="credit-D_L7mzbNl7I">Producer &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.tiktok.com/@apnews/video/7546646252935548174" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump presses tech CEOs on investments in the U.S. on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>At the table <em>with tech CEOs</em></h2>
+                  <p class="synopsis">Trump asks tech executives how much their companies will invest in the U.S.</p>
+                  <p class="report-credit" id="credit-D_L7mzbNl7I">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, At the table with tech CEOs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.tiktok.com/@apnews/video/7546646252935548174" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump presses tech CEOs on investments in the U.S. on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.tiktok.com/@apnews/video/7546646252935548174" data-media="D_L7mzbNl7I" data-category="Social" data-title="Trump presses tech CEOs on investments in the U.S." data-role="Producer &amp; editor" data-key="" data-tiktok="7546646252935548174" aria-label="Play Trump presses tech CEOs on investments in the U.S." aria-haspopup="dialog" aria-describedby="credit-D_L7mzbNl7I"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-D_L7mzbNl7I.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-ttnglBugHdI" aria-expanded="false">
-                <span class="ordinal">05</span><span>What the East Wing held</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-ttnglBugHdI" aria-pressed="false">
+                <span>What the East Wing held</span>
               </button>
               <div class="report-view" id="view-ttnglBugHdI" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DQNSzNSjop7/" data-media="ttnglBugHdI" data-category="Social" data-title="All that’s lost with the White House East Wing demolition" data-role="Producer &amp; editor" data-key="" data-tiktok="7564909119186980109" aria-label="Play All that’s lost with the White House East Wing demolition" aria-describedby="credit-ttnglBugHdI"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-ttnglBugHdI.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>All that’s lost with the White House East Wing demolition</h2><p class="report-credit" id="credit-ttnglBugHdI">Producer &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DQNSzNSjop7/" target="_blank" rel="noopener noreferrer" aria-label="Watch All that’s lost with the White House East Wing demolition on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>What the <em>East Wing held</em></h2>
+                  <p class="synopsis">What the White House lost when its East Wing was demolished.</p>
+                  <p class="report-credit" id="credit-ttnglBugHdI">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, What the East Wing held"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DQNSzNSjop7/" target="_blank" rel="noopener noreferrer" aria-label="Watch All that’s lost with the White House East Wing demolition on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DQNSzNSjop7/" data-media="ttnglBugHdI" data-category="Social" data-title="All that’s lost with the White House East Wing demolition" data-role="Producer &amp; editor" data-key="" data-tiktok="7564909119186980109" aria-label="Play All that’s lost with the White House East Wing demolition" aria-haspopup="dialog" aria-describedby="credit-ttnglBugHdI"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-ttnglBugHdI.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="digital">
-              <button class="cue" aria-controls="view-H1x6zKffWms" aria-expanded="false">
-                <span class="ordinal">06</span><span>A year in U.S. politics</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-H1x6zKffWms" aria-pressed="false">
+                <span>A year in U.S. politics</span>
               </button>
               <div class="report-view" id="view-H1x6zKffWms" data-format="digital">
-                <a class="report-image" href="https://www.youtube.com/watch?v=H1x6zKffWms" data-media="H1x6zKffWms" data-category="Digital" data-title="US politics in 2025" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play US politics in 2025" aria-describedby="credit-H1x6zKffWms"><div class="moving"><img class="cover-img" loading="lazy" src="ap-H1x6zKffWms.webp" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>US politics in 2025</h2><p class="report-credit" id="credit-H1x6zKffWms">Producer, video journalist &amp; editor</p></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>A year in <em>U.S. politics</em></h2>
+                  <p class="synopsis">A look back at the political stories that shaped 2025.</p>
+                  <p class="report-credit" id="credit-H1x6zKffWms">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, A year in U.S. politics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=H1x6zKffWms" target="_blank" rel="noopener noreferrer" aria-label="Watch US politics in 2025 on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=H1x6zKffWms" data-media="H1x6zKffWms" data-category="Digital" data-title="US politics in 2025" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play US politics in 2025" aria-haspopup="dialog" aria-describedby="credit-H1x6zKffWms"><div class="moving"><img class="cover-img" loading="lazy" src="ap-H1x6zKffWms.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-hlsLnYOP2z8" aria-expanded="false">
-                <span class="ordinal">07</span><span>Trump interrupts a question to Mamdani</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-hlsLnYOP2z8" aria-pressed="false">
+                <span>Trump interrupts a question to Mamdani</span>
               </button>
               <div class="report-view" id="view-hlsLnYOP2z8" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DRVfQl5iI-K/" data-media="hlsLnYOP2z8" data-category="Social" data-title="Trump interrupts question about Mamdani calling him a fascist" data-role="Producer &amp; editor" data-key="" data-tiktok="7575313579604266253" aria-label="Play Trump interrupts question about Mamdani calling him a fascist" aria-describedby="credit-hlsLnYOP2z8"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-hlsLnYOP2z8.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Trump interrupts question about Mamdani calling him a fascist</h2><p class="report-credit" id="credit-hlsLnYOP2z8">Producer &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DRVfQl5iI-K/" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump interrupts question about Mamdani calling him a fascist on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>A question <em>for Mamdani</em></h2>
+                  <p class="synopsis">Trump interrupts a question about Mamdani calling him a fascist.</p>
+                  <p class="report-credit" id="credit-hlsLnYOP2z8">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Trump interrupts a question to Mamdani"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DRVfQl5iI-K/" target="_blank" rel="noopener noreferrer" aria-label="Watch Trump interrupts question about Mamdani calling him a fascist on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DRVfQl5iI-K/" data-media="hlsLnYOP2z8" data-category="Social" data-title="Trump interrupts question about Mamdani calling him a fascist" data-role="Producer &amp; editor" data-key="" data-tiktok="7575313579604266253" aria-label="Play Trump interrupts question about Mamdani calling him a fascist" aria-haspopup="dialog" aria-describedby="credit-hlsLnYOP2z8"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-hlsLnYOP2z8.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-e5oEtZ7G2WQ" aria-expanded="false">
-                <span class="ordinal">08</span><span>A spill in the Potomac</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-e5oEtZ7G2WQ" aria-pressed="false">
+                <span>A spill in the Potomac</span>
               </button>
               <div class="report-view" id="view-e5oEtZ7G2WQ" data-format="social">
-                <a class="report-image" href="https://www.tiktok.com/@apnews/video/7598681425373662478" data-media="e5oEtZ7G2WQ" data-category="Social" data-title="Massive sewer spill flowing into Potomac River upstream from Washington" data-role="Producer &amp; editor" data-key="" data-tiktok="7598681425373662478" aria-label="Play Massive sewer spill flowing into Potomac River upstream from Washington" aria-describedby="credit-e5oEtZ7G2WQ"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-e5oEtZ7G2WQ.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Massive sewer spill flowing into Potomac River upstream from Washington</h2><p class="report-credit" id="credit-e5oEtZ7G2WQ">Producer &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.tiktok.com/@apnews/video/7598681425373662478" target="_blank" rel="noopener noreferrer" aria-label="Watch Massive sewer spill flowing into Potomac River upstream from Washington on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>A spill in <em>the Potomac</em></h2>
+                  <p class="synopsis">A massive sewage spill flows into the Potomac River upstream from Washington.</p>
+                  <p class="report-credit" id="credit-e5oEtZ7G2WQ">Producer &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, A spill in the Potomac"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.tiktok.com/@apnews/video/7598681425373662478" target="_blank" rel="noopener noreferrer" aria-label="Watch Massive sewer spill flowing into Potomac River upstream from Washington on TikTok"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10a5.7 5.7 0 1 0 5.5 5.7V9a8 8 0 0 0 5 1.7V7a5.2 5.2 0 0 1-5-5h-3.7v13.7a2 2 0 1 1-1.8-2Z"/></svg><span>TikTok <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.tiktok.com/@apnews/video/7598681425373662478" data-media="e5oEtZ7G2WQ" data-category="Social" data-title="Massive sewer spill flowing into Potomac River upstream from Washington" data-role="Producer &amp; editor" data-key="" data-tiktok="7598681425373662478" aria-label="Play Massive sewer spill flowing into Potomac River upstream from Washington" aria-haspopup="dialog" aria-describedby="credit-e5oEtZ7G2WQ"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-e5oEtZ7G2WQ.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
-            </article></div></section><section class="report-set" id="on-camera" aria-label="Reporter on camera">
-          <div class="monitor"></div><div class="lineup"><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-UHa6UWJQ6XE" aria-expanded="false">
-                <span class="ordinal">01</span><span>A note on a ceasefire</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+            </article></div>
+          <p class="sr" role="status" aria-atomic="true"></p>
+        </section><section class="report-set" id="on-camera" aria-label="Reporter on camera">
+          <div class="monitor">
+            <button class="step-report previous" aria-label="Previous story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3m8-8-8 8 8 8"/></svg></span></button>
+            <button class="step-report following" aria-label="Next story"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></span></button>
+          </div>
+          <div class="lineup" role="group" aria-label="Choose a story"><article class="report" data-format="digital">
+              <button class="cue" aria-controls="view-z26gyekHu8w" aria-pressed="false">
+                <span>The Lutnick hearing</span>
+              </button>
+              <div class="report-view" id="view-z26gyekHu8w" data-format="digital">
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>The Lutnick <em>hearing</em></h2>
+                  <p class="synopsis">AP reporter Steven Sloan describes tense exchanges as Commerce Secretary Howard Lutnick testifies before the Senate Banking Committee.</p>
+                  <p class="report-credit" id="credit-z26gyekHu8w">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, The Lutnick hearing"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=z26gyekHu8w" target="_blank" rel="noopener noreferrer" aria-label="Watch AP reporter describes Howard Lutnick as &#x27;defensive&#x27; in Senate hearing on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=z26gyekHu8w" data-media="z26gyekHu8w" data-category="Digital" data-title="AP reporter describes Howard Lutnick as &#x27;defensive&#x27; in Senate hearing" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play AP reporter describes Howard Lutnick as &#x27;defensive&#x27; in Senate hearing" aria-haspopup="dialog" aria-describedby="credit-z26gyekHu8w"><div class="moving"><img class="cover-img" loading="lazy" src="ap-z26gyekHu8w.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
+              </div>
+            </article><article class="report" data-format="social">
+              <button class="cue" aria-controls="view-UHa6UWJQ6XE" aria-pressed="false">
+                <span>A note on a ceasefire</span>
               </button>
               <div class="report-view" id="view-UHa6UWJQ6XE" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DPmHCTlDxC0/" data-media="UHa6UWJQ6XE" data-category="Social" data-title="The ceasefire note Rubio handed Trump" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7559262202016927031" aria-label="Play The ceasefire note Rubio handed Trump" aria-describedby="credit-UHa6UWJQ6XE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-UHa6UWJQ6XE.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>The ceasefire note Rubio handed Trump</h2><p class="report-credit" id="credit-UHa6UWJQ6XE">Producer, video journalist &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DPmHCTlDxC0/" target="_blank" rel="noopener noreferrer" aria-label="Watch The ceasefire note Rubio handed Trump on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
-              </div>
-            </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-t7Y_piRqdGE" aria-expanded="false">
-                <span class="ordinal">02</span><span>Holidays at the White House</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
-              </button>
-              <div class="report-view" id="view-t7Y_piRqdGE" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DgYEDZmyyfn/" data-media="t7Y_piRqdGE" data-category="Social" data-title="Melania Trump debuts a hologram Christmas tree in White House holiday decor" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7714035118863666446" aria-label="Play Melania Trump debuts a hologram Christmas tree in White House holiday decor" aria-describedby="credit-t7Y_piRqdGE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-t7Y_piRqdGE.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Melania Trump debuts a hologram Christmas tree in White House holiday decor</h2><p class="report-credit" id="credit-t7Y_piRqdGE">Producer, video journalist &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DgYEDZmyyfn/" target="_blank" rel="noopener noreferrer" aria-label="Watch Melania Trump debuts a hologram Christmas tree in White House holiday decor on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>A note on <em>a ceasefire</em></h2>
+                  <p class="synopsis">What was in the note Marco Rubio handed President Trump?</p>
+                  <p class="report-credit" id="credit-UHa6UWJQ6XE">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, A note on a ceasefire"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DPmHCTlDxC0/" target="_blank" rel="noopener noreferrer" aria-label="Watch The ceasefire note Rubio handed Trump on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DPmHCTlDxC0/" data-media="UHa6UWJQ6XE" data-category="Social" data-title="The ceasefire note Rubio handed Trump" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7559262202016927031" aria-label="Play The ceasefire note Rubio handed Trump" aria-haspopup="dialog" aria-describedby="credit-UHa6UWJQ6XE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-UHa6UWJQ6XE.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="digital">
-              <button class="cue" aria-controls="view-nr61D5vLLsM" aria-expanded="false">
-                <span class="ordinal">03</span><span>ICE at the Winter Olympics</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-5VGdl8nsxO0" aria-pressed="false">
+                <span>Washington and Caracas</span>
+              </button>
+              <div class="report-view" id="view-5VGdl8nsxO0" data-format="digital">
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Washington <em>and Caracas</em></h2>
+                  <p class="synopsis">AP reporters at the Capitol, the Pentagon and in Caracas explain Trump’s order to block sanctioned oil tankers bound for Venezuela.</p>
+                  <p class="report-credit" id="credit-5VGdl8nsxO0">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Washington and Caracas"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=5VGdl8nsxO0" target="_blank" rel="noopener noreferrer" aria-label="Watch Reactions in DC and Venezuela after Trump&#x27;s oil blockade order on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" data-preview-start="36" href="https://www.youtube.com/watch?v=5VGdl8nsxO0" data-media="5VGdl8nsxO0" data-category="Digital" data-title="Reactions in DC and Venezuela after Trump&#x27;s oil blockade order" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play Reactions in DC and Venezuela after Trump&#x27;s oil blockade order" aria-haspopup="dialog" aria-describedby="credit-5VGdl8nsxO0"><div class="moving"><img class="cover-img" loading="lazy" src="ap-5VGdl8nsxO0.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
+              </div>
+            </article><article class="report" data-format="social">
+              <button class="cue" aria-controls="view-t7Y_piRqdGE" aria-pressed="false">
+                <span>Holidays at the White House</span>
+              </button>
+              <div class="report-view" id="view-t7Y_piRqdGE" data-format="social">
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Holidays at <em>the White House</em></h2>
+                  <p class="synopsis">Melania Trump unveils a hologram Christmas tree as part of the holiday decorations.</p>
+                  <p class="report-credit" id="credit-t7Y_piRqdGE">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Holidays at the White House"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DgYEDZmyyfn/" target="_blank" rel="noopener noreferrer" aria-label="Watch Melania Trump debuts a hologram Christmas tree in White House holiday decor on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DgYEDZmyyfn/" data-media="t7Y_piRqdGE" data-category="Social" data-title="Melania Trump debuts a hologram Christmas tree in White House holiday decor" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7714035118863666446" aria-label="Play Melania Trump debuts a hologram Christmas tree in White House holiday decor" aria-haspopup="dialog" aria-describedby="credit-t7Y_piRqdGE"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-t7Y_piRqdGE.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
+              </div>
+            </article><article class="report" data-format="digital">
+              <button class="cue" aria-controls="view-nr61D5vLLsM" aria-pressed="false">
+                <span>ICE at the Winter Olympics</span>
               </button>
               <div class="report-view" id="view-nr61D5vLLsM" data-format="digital">
-                <a class="report-image" href="https://www.youtube.com/watch?v=nr61D5vLLsM" data-media="nr61D5vLLsM" data-category="Digital" data-title="ICE units head to Italy for the Winter Olympics" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play ICE units head to Italy for the Winter Olympics" aria-describedby="credit-nr61D5vLLsM"><div class="moving"><img class="cover-img" loading="lazy" src="ap-nr61D5vLLsM.webp" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>ICE units head to Italy for the Winter Olympics</h2><p class="report-credit" id="credit-nr61D5vLLsM">Producer, video journalist &amp; editor</p></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>ICE at the <em>Winter Olympics</em></h2>
+                  <p class="synopsis">U.S. Immigration and Customs Enforcement units head to Italy for the Winter Games.</p>
+                  <p class="report-credit" id="credit-nr61D5vLLsM">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, ICE at the Winter Olympics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="source-link" href="https://www.youtube.com/watch?v=nr61D5vLLsM" target="_blank" rel="noopener noreferrer" aria-label="Watch ICE units head to Italy for the Winter Olympics on YouTube">YouTube <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.youtube.com/watch?v=nr61D5vLLsM" data-media="nr61D5vLLsM" data-category="Digital" data-title="ICE units head to Italy for the Winter Olympics" data-role="Producer, video journalist &amp; editor" data-key="" aria-label="Play ICE units head to Italy for the Winter Olympics" aria-haspopup="dialog" aria-describedby="credit-nr61D5vLLsM"><div class="moving"><img class="cover-img" loading="lazy" src="ap-nr61D5vLLsM.webp" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-sy68XdoErf0" aria-expanded="false">
-                <span class="ordinal">04</span><span>Reading AP election maps</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-sy68XdoErf0" aria-pressed="false">
+                <span>Reading AP election maps</span>
               </button>
               <div class="report-view" id="view-sy68XdoErf0" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DV1xOOIgK3r/" data-media="sy68XdoErf0" data-category="Social" data-title="How to read AP election maps" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7702527456837700878" aria-label="Play How to read AP election maps" aria-describedby="credit-sy68XdoErf0"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-sy68XdoErf0.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>How to read AP election maps</h2><p class="report-credit" id="credit-sy68XdoErf0">Producer, video journalist &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DV1xOOIgK3r/" target="_blank" rel="noopener noreferrer" aria-label="Watch How to read AP election maps on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Reading AP <em>election maps</em></h2>
+                  <p class="synopsis">How to follow the results on The Associated Press’s election maps.</p>
+                  <p class="report-credit" id="credit-sy68XdoErf0">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Reading AP election maps"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DV1xOOIgK3r/" target="_blank" rel="noopener noreferrer" aria-label="Watch How to read AP election maps on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DV1xOOIgK3r/" data-media="sy68XdoErf0" data-category="Social" data-title="How to read AP election maps" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7702527456837700878" aria-label="Play How to read AP election maps" aria-haspopup="dialog" aria-describedby="credit-sy68XdoErf0"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-sy68XdoErf0.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
             </article><article class="report" data-format="social">
-              <button class="cue" aria-controls="view-3Kteg3KayLQ" aria-expanded="false">
-                <span class="ordinal">05</span><span>Selling the OBBB tax bill</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg>
+              <button class="cue" aria-controls="view-3Kteg3KayLQ" aria-pressed="false">
+                <span>Selling the OBBB tax bill</span>
               </button>
               <div class="report-view" id="view-3Kteg3KayLQ" data-format="social">
-                <a class="report-image" href="https://www.instagram.com/reel/DN6SyjDDxTo/" data-media="3Kteg3KayLQ" data-category="Social" data-title="Republicans rebrand Trump’s tax bill" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7543724227053030669" aria-label="Play Republicans rebrand Trump’s tax bill" aria-describedby="credit-3Kteg3KayLQ"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-3Kteg3KayLQ.jpg" alt=""><div class="mount"></div></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
-                <div class="report-info"><span class="publisher">The Associated Press</span>
-                <h2>Republicans rebrand Trump’s tax bill</h2><p class="report-credit" id="credit-3Kteg3KayLQ">Producer, video journalist &amp; editor</p><div class="report-links"><a class="reel-link" href="https://www.instagram.com/reel/DN6SyjDDxTo/" target="_blank" rel="noopener noreferrer" aria-label="Watch Republicans rebrand Trump’s tax bill on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a></div></div>
+                <div class="report-info">
+                  <span class="publisher">The Associated Press</span>
+                  <h2>Selling the <em>OBBB tax bill</em></h2>
+                  <p class="synopsis">How Republicans are rebranding President Trump’s tax bill.</p>
+                  <p class="report-credit" id="credit-3Kteg3KayLQ">Producer, video journalist &amp; editor</p>
+                  <div class="report-links">
+                    <button type="button" class="watch-report" aria-haspopup="dialog" aria-label="Watch story, Selling the OBBB tax bill"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg> Watch story</button>
+                    <a class="reel-link" href="https://www.instagram.com/reel/DN6SyjDDxTo/" target="_blank" rel="noopener noreferrer" aria-label="Watch Republicans rebrand Trump’s tax bill on Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.35" cy="6.65" r=".55" fill="currentColor"/></svg><span>Instagram <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
+                  </div>
+                </div>
+                <div class="report-window">
+                  <a class="report-image" data-player="youtube" href="https://www.instagram.com/reel/DN6SyjDDxTo/" data-media="3Kteg3KayLQ" data-category="Social" data-title="Republicans rebrand Trump’s tax bill" data-role="Producer, video journalist &amp; editor" data-key="" data-tiktok="7543724227053030669" aria-label="Play Republicans rebrand Trump’s tax bill" aria-haspopup="dialog" aria-describedby="credit-3Kteg3KayLQ"><div class="moving"><img class="cover-img" loading="lazy" src="portrait-3Kteg3KayLQ.jpg" alt=""></div><span class="report-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke-width="1.4" d="M6.8 4.6 19.6 12 6.8 19.4Z"/></svg></span></a>
+                </div>
               </div>
-            </article></div></section>
+            </article></div>
+          <p class="sr" role="status" aria-atomic="true"></p>
+        </section>
     </div></main><dialog class="theater" aria-labelledby="player-title">
     <div class="dialogbar"><span class="meta" id="format"></span><button class="dismiss" aria-label="Close video"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 16 16M4 20 20 4"/></svg></button></div>
     <div class="screen"></div><div class="dialogcaption"><div><h2 id="player-title"></h2><p></p></div><a target="_blank" rel="noopener" class="direct"></a></div></dialog>
