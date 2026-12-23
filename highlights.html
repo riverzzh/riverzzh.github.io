@@ -19,34 +19,61 @@
 <meta name="twitter:image:alt" content="River Zhang between two documentary stills, Precious Perez singing in The Blind Reggaetonera and a helicopter over the White House at dusk in A Changing White House.">
 <link rel="canonical" href="https://www.riverzhang.com/highlights.html">
 <meta property="og:url" content="https://www.riverzhang.com/highlights.html">
-<link rel="icon" href="r-photo-stack-tilted.svg?v=a4114081" type="image/svg+xml" sizes="any"><script>// Set the saved theme before paint. A first visit starts in daylight.
+<link rel="icon" href="r-photo-stack-tilted.svg?v=a4114081" type="image/svg+xml" sizes="any"><script>// Use the visitor's clock before first paint. A manual choice lasts one period.
 (() => {
   const root=document.documentElement;
+  const tint=document.querySelector('meta[name="theme-color"]');
   const key='river-watch-appearance';
-  let button;
+  const morning=7, evening=19;
+  let button, timer, choice;
+  let memoryOnly=false;
+  function schedule(now){
+    const hour=now.getHours();
+    const day=hour>=morning && hour<evening;
+    // Set a local wall-clock hour so daylight saving changes count correctly.
+    const next=new Date(now);
+    if(hour>=evening)next.setDate(next.getDate()+1);
+    next.setHours(day?evening:morning,0,0,0);
+    return {automatic:day?'light':'dark', next:next.getTime()};
+  }
   function apply(theme){
     const night=theme==='dark';
-    root.dataset.theme=night?'dark':'light';
+    root.dataset.theme=theme;
+    if(tint)tint.content=night?'#181916':'#faf9f5';
     if(!button)return;
     button.title=night?'Switch to daytime':'Switch to nighttime';
     button.setAttribute('aria-label',button.title);
   }
-  function restore(){
-    try{apply(localStorage.getItem(key))}
-    catch{apply(root.dataset.theme)}
+  function refresh(toggle=false){
+    const now=new Date();
+    const {automatic,next}=schedule(now);
+    const alternate=automatic==='light'?'dark':'light';
+    // Only honor an override made for this exact interval, including across midnight.
+    const override=alternate+':'+next;
+    if(toggle){
+      choice=root.dataset.theme===automatic?override:null;
+      try{
+        if(choice)localStorage.setItem(key,choice);
+        else localStorage.removeItem(key);
+        memoryOnly=false;
+      }catch{memoryOnly=true}
+    }else if(!memoryOnly){
+      try{choice=localStorage.getItem(key)}catch{memoryOnly=true}
+    }
+    apply(choice===override?alternate:automatic);
+    clearTimeout(timer);
+    timer=setTimeout(refresh,next-now);
   }
-  restore();
-  addEventListener('pageshow',event=>{if(event.persisted)restore()});
-  addEventListener('storage',event=>{if(event.key===key||event.key===null)restore()});
+  refresh();
+  addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+  addEventListener('storage',event=>{if(event.key===key||event.key===null)refresh()});
+  addEventListener('focus',()=>refresh());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
   document.addEventListener('DOMContentLoaded',()=>{
     button=document.querySelector('.appearance');
     if(!button)return;
     apply(root.dataset.theme);
-    button.addEventListener('click',()=>{
-      apply(root.dataset.theme==='dark'?'light':'dark');
-      try{localStorage.setItem(key,root.dataset.theme)}
-      catch{/* The button still works when storage is disabled. */}
-    });
+    button.addEventListener('click',()=>refresh(true));
     button.hidden=false;
   });
 })();
@@ -827,9 +854,9 @@ html:not([data-theme="light"]) .features,.watch :is(.theater,.zoom){background:v
 </style>
 <script defer src="site-02a75d77.js"></script><script defer src="social-player-ccb46543.js"></script><script defer src="motion-76e3efc2.js"></script><script defer src="community-54886886.js"></script><script defer src="pointer-6f69b95b.js"></script></head>
 <body id="top" class="watch index"><a class="skip" href="#content">Skip to content</a>
-    <header class="mast"><a class="brand" aria-label="River Zhang home · Video journalist, producer and editor" href="index.html?v=e4510664"><strong class="wordmark"><span class="lettering">River Zhang</span><span class="ink-dot" aria-hidden="true"></span></strong></a>
+    <header class="mast"><a class="brand" aria-label="River Zhang home · Video journalist, producer and editor" href="index.html?v=330d78cb"><strong class="wordmark"><span class="lettering">River Zhang</span><span class="ink-dot" aria-hidden="true"></span></strong></a>
     <button class="toggle" aria-controls="menu" aria-expanded="false">Menu <span></span></button>
-    <nav id="menu" aria-label="Main"><a href="highlights.html?v=e4510664" aria-current="page">Highlights</a><a href="documentary.html?v=e4510664">Documentary</a><a href="video.html?v=e4510664">Video Journalism</a><a href="photography.html?v=e4510664">Photography</a><a href="about.html?v=e4510664">About</a></nav><div class="contact-icons">
+    <nav id="menu" aria-label="Main"><a href="highlights.html?v=330d78cb" aria-current="page">Highlights</a><a href="documentary.html?v=330d78cb">Documentary</a><a href="video.html?v=330d78cb">Video Journalism</a><a href="photography.html?v=330d78cb">Photography</a><a href="about.html?v=330d78cb">About</a></nav><div class="contact-icons">
     <a class="network-link" href="https://www.linkedin.com/in/zhihui-river-zhang/" target="_blank" rel="noopener noreferrer" aria-label="River Zhang on LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M20.45 1H3.55A2.55 2.55 0 0 0 1 3.55v16.9A2.55 2.55 0 0 0 3.55 23h16.9A2.55 2.55 0 0 0 23 20.45V3.55A2.55 2.55 0 0 0 20.45 1ZM7.7 19.5H4.4V9.1h3.3ZM6.05 7.65a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8ZM19.6 19.5h-3.25v-5.12c0-1.23-.02-2.8-1.71-2.8-1.72 0-1.98 1.33-1.98 2.71v5.21H9.41V9.1h3.12v1.43h.04c.43-.82 1.5-1.7 3.09-1.7 3.3 0 3.94 2.18 3.94 5.01Z"/></svg></a><button type="button" class="appearance" aria-label="Switch to nighttime" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 13.2A9.6 9.6 0 0 1 10.8 2.5a9.6 9.6 0 1 0 10.7 10.7Z"/></svg></button></div></header><main id="content"><h1 class="sr">Highlights from River Zhang’s reporting for The Associated Press</h1>
     <div class="feed" tabindex="0" role="region" aria-label="Video feed. Scroll or use the up and down arrows to change stories."><article class="story" data-no="0" data-collection="producing" id="story-D_L7mzbNl7I" aria-label="Story 1 of 9">
           <div class="storycopy"><h2>Trump presses tech CEOs on investments in the U.S.</h2><p class="byline">Producer &amp; editor</p>
